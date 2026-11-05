@@ -14,6 +14,7 @@
 | Buzzer | None — opener photo-eyes are the safety mechanism |
 | Relay drive | Discrete 2N3904, not a prebuilt module — removes the active-low polarity trap |
 | Partially open door reports as | `OPEN`, so "left open" alerts fire |
+| Wi-Fi coverage at the opener | Non-issue — the router is in the garage |
 
 ## Deferred
 
@@ -40,7 +41,6 @@ then decide.
 |---|---|---|
 | `COM` to `WALL SWITCH`, idle and pressed | Expect ~24 V falling toward 0 on press | Nothing — informational |
 | Door travel time, open and closed | Tune `TRAVEL_TIMEOUT_MS` | Nothing — a generous default works |
-| Wi-Fi signal at the ceiling by the opener | Garages are often marginal | Nothing — but an external-antenna module is cheap insurance if weak |
 
 ## Unresolved
 
