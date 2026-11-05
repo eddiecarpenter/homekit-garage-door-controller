@@ -1,0 +1,45 @@
+# Open Questions
+
+## Decided
+
+| Question | Answer |
+|---|---|
+| HomeKit integration route | Native HAP on the device, via HomeSpan |
+| Microcontroller | ESP32 (ESP32-WROOM-32) |
+| Opener interface | Dry contact relay across `WALL SWITCH` / `COM` |
+| Door state sensing | Two magnetic reed switches |
+| Remote access | Existing Apple TV HD as Home hub |
+| Toolchain | PlatformIO |
+| Power | 5 V USB from the ceiling socket |
+| Buzzer | None — opener photo-eyes are the safety mechanism |
+| Relay drive | Discrete 2N3904, not a prebuilt module — removes the active-low polarity trap |
+| Partially open door reports as | `OPEN`, so "left open" alerts fire |
+
+## Needs a decision
+
+**Keep the Bluetooth unit as a fallback?** Keeping it means the relay parallels
+onto the same two terminals instead of replacing it, and you keep a known-good
+way of opening the door while debugging firmware on a ladder. Removing it frees
+the terminals and is cleaner. Recommendation: keep it until the ESP32 is proven,
+then decide.
+
+## Needs measuring
+
+| Measurement | Why | Blocks |
+|---|---|---|
+| `COM` to `WALL SWITCH`, idle and pressed | Expect ~24 V falling toward 0 on press | Nothing — informational |
+| Door travel time, open and closed | Tune `TRAVEL_TIMEOUT_MS` | Nothing — a generous default works |
+| Wi-Fi signal at the ceiling by the opener | Garages are often marginal | Nothing — but an external-antenna module is cheap insurance if weak |
+
+## Unresolved
+
+**Opener model number.** DoorWorks appears to be a regional or house brand with
+no documentation I could find online. The label is probably on the side or back
+of the motor housing. Not blocking — the terminal block is explicitly labelled
+and the measurements above tell us everything a manual would.
+
+**Does the opener expose a status output?** The first photo showed the terminal
+block continuing past the left edge of frame, and this is a digital opener with
+electronic limits. If it has a door-position or status output, that would be a
+more truthful state source than reed switches and could replace them entirely.
+Worth a photo of the full terminal block before ordering sensors.

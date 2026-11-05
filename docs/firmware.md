@@ -1,0 +1,209 @@
+# Firmware Design
+
+## Toolchain
+
+PlatformIO rather than the Arduino IDE: a real project structure, pinned
+dependency versions, and it works under CLion if you would rather stay in a
+JetBrains IDE.
+
+```
+platformio.ini          # board, framework, HomeSpan dependency
+src/main.cpp            # HomeSpan init, accessory tree
+src/GarageDoor.h / .cpp  # Service subclass and state machine
+src/Config.h            # pin assignments and timing constants
+```
+
+## HomeKit mapping
+
+One accessory in the `GarageDoorOpeners` category, carrying an
+`AccessoryInformation` service and a `GarageDoorOpener` service.
+
+| Characteristic | Values | Role |
+|---|---|---|
+| `CurrentDoorState` | 0 Open, 1 Closed, 2 Opening, 3 Closing, 4 Stopped | What we report from the sensors |
+| `TargetDoorState` | 0 Open, 1 Closed | What HomeKit asks us for |
+| `ObstructionDetected` | bool | Inferred — see below |
+
+Declaring the correct category matters: it is what makes the Home app render a
+garage door rather than a toggle, and what makes Siri demand confirmation
+before acting.
+
+## The central problem: the opener is a toggle
+
+The opener has one input — a momentary contact — and its behaviour depends
+entirely on what the door is currently doing:
+
+| Door state | One pulse does |
+|---|---|
+| Fully closed | Opens |
+| Fully open | Closes |
+| Moving | Stops |
+| Stopped mid-travel | Reverses from where it stopped |
+
+So the firmware cannot command "close". It can only say "do the next thing",
+and must work out whether that next thing is what HomeKit asked for.
+
+From fully open or fully closed this is unambiguous and always correct. From a
+stopped mid-travel position it is not: a single pulse reverses, and which
+direction that is depends on which way the door was travelling when it stopped
+— information that is unavailable if a handheld remote or the wall button was
+responsible.
+
+**Decision: do not be clever.** From `STOPPED`, pulse once and report whatever
+the sensors subsequently show. Attempting to predict direction leads to
+multi-pulse sequences that can leave the door somewhere worse than where it
+started. In practice the door is almost always fully open or fully closed, so
+this edge case is rare and a wrong guess is more harmful than an honest one.
+
+## Sensor interpretation
+
+| `closedSw` | `openSw` | Meaning |
+|---|---|---|
+| true | false | Door fully closed |
+| false | true | Door fully open |
+| false | false | Somewhere in between — moving or stopped |
+| true | true | Impossible — sensor or wiring fault |
+
+Both sensors read the trolley's position on the rail. The trolley stays bolted
+to the door arm even when the emergency release decouples it from the chain, so
+this tracks the door in every normal mode, manual operation included.
+
+Both-true is a fault condition. Report the last known good state, flag it in
+the web log, and refuse to pulse until it clears. A controller that acts on
+contradictory sensor data is worse than one that refuses to act.
+
+### Reporting a partially open door
+
+Two switches tell us the door is not at either limit. They cannot tell us how
+far open it is — and neither can HomeKit, whose `CurrentDoorState` is an enum
+with no position value. So the question is only which enum value an idle
+mid-travel door should report.
+
+**Decision: report `OPEN`, not `STOPPED`. `STOPPED` is never used at all.**
+
+`STOPPED` is more literally truthful, but it breaks the automation that matters
+most. An alert built on "garage door is Open for 20 minutes" will not fire for
+a door reporting `STOPPED` — so a door left half up overnight, exactly the case
+the alert exists for, would be missed in silence.
+
+So the rule is absolute: **anything that is not fully closed reports as
+`OPEN`**, including a door stalled halfway after a travel timeout. The nuance
+goes to the web log instead, where it is visible without being load-bearing.
+
+## State machine
+
+```
+                 ┌──────────┐  pulse   ┌──────────┐  openSw  ┌──────────┐
+                 │  CLOSED  │─────────►│ OPENING  │─────────►│   OPEN   │
+                 └──────────┘          └──────────┘          └──────────┘
+                      ▲                     │                     │
+                      │ closedSw            │ timeout             │ pulse
+                      │                     ▼                     ▼
+                 ┌──────────┐          ┌──────────┐          ┌──────────┐
+                 │ CLOSING  │◄─────────│ STOPPED  │          │ CLOSING  │
+                 └──────────┘  pulse   └──────────┘          └──────────┘
+```
+
+### Transitions
+
+**On boot.** Read both sensors after debounce settles, before arming the relay
+output. `closedSw` gives `CLOSED`, `openSw` gives `OPEN`, neither gives
+`STOPPED`. Set `TargetDoorState` to match so HomeKit does not immediately
+think a command is outstanding.
+
+**On HomeKit writing `TargetDoorState`.** If the target already matches the
+current state, do nothing — HomeKit re-writes the same value more often than
+you would expect. Otherwise pulse the relay, move to `OPENING` or `CLOSING`,
+and start the travel timer.
+
+**On sensor change while moving.** Reaching the expected sensor completes the
+transition: report `OPEN` or `CLOSED`, stop the timer, clear any obstruction
+flag.
+
+**On travel timeout.** The expected sensor did not arrive within
+`TRAVEL_TIMEOUT_MS`. Report `STOPPED`. If the door was `CLOSING` and has
+returned to `OPEN`, the opener's own safety reverse almost certainly fired —
+set `ObstructionDetected`.
+
+**On external operation.** This one is easy to forget and important. If a
+sensor changes while we are idle and issued no pulse, somebody used the wall
+button, a handheld remote or the Bluetooth unit. Detect it and follow along:
+`closedSw` going false while idle means the door is opening, so report
+`OPENING` and set the target to `OPEN`. Without this, the Home app silently
+drifts out of step with reality.
+
+### Obstruction detection
+
+There is no current sensor and no obstruction output from the opener, so this
+is inferred: a close that times out and ends with the door back at open means
+the safety reverse fired. Clear the flag on the next successful operation.
+
+It is a heuristic, not a measurement. It will catch the common case — someone
+left a bin under the door — and will not catch everything.
+
+## Timing constants
+
+| Constant | Value | Reasoning |
+|---|---|---|
+| `PULSE_MS` | 500 | Comfortably longer than a human press. Reduce to 250 if the opener double-triggers |
+| `MIN_PULSE_INTERVAL_MS` | 1000 | Refuse pulses closer than this, so a stuck automation cannot machine-gun the opener |
+| `DEBOUNCE_MS` | 50 | Reed contacts bounce, and they chatter as the door settles |
+| `TRAVEL_TIMEOUT_MS` | 30000 | Generous against a typical 12-20 s travel. Tune once measured |
+
+## Safety
+
+**Relay cannot fire on boot or brownout.** The 10 k hardware pull-down is the
+primary defence, holding the line low while the GPIO is high-impedance during
+reset. Firmware then **drives the pin low as its very first action** in the
+`GarageDoor` constructor, before reading sensors or starting HomeSpan — an
+actively driven low is stronger than a pull-down, so the sooner it takes over
+the better.
+
+(An earlier draft of this document said to leave the pin unconfigured until
+after init. That was wrong: it leaves the line dependent on the pull-down for
+longer than necessary.)
+
+**Rate limiting.** `MIN_PULSE_INTERVAL_MS` protects the opener from a runaway
+automation or a HomeKit retry storm.
+
+**No pre-close warning.** Commercial openers beep before closing on a remote
+command, because closing a door with nobody watching is a genuine hazard. This
+build has no buzzer, so a HomeKit-initiated close happens silently. The
+opener's own photo-eyes remain the safety mechanism. Worth revisiting if you
+later add automations that close the door without you asking.
+
+**Do not touch the photo-eyes.** The opener's safety reversing sensors stay
+exactly as they are. This controller is a second wall button, nothing more.
+
+**Fault states fail closed.** On contradictory sensors, refuse to pulse.
+
+## Skeleton
+
+Shape only — check against the current HomeSpan docs before relying on the API.
+
+```cpp
+struct GarageDoor : Service::GarageDoorOpener {
+  Characteristic::CurrentDoorState    current{CLOSED};
+  Characteristic::TargetDoorState     target{CLOSED};
+  Characteristic::ObstructionDetected obstruction{false};
+
+  boolean update() override {
+    // HomeKit wrote TargetDoorState
+    if (target.getNewVal() == current.getVal()) return true;  // no-op
+    if (!canPulse()) return false;                            // rate limited
+    pulse();
+    return true;
+  }
+
+  void loop() override {
+    readSensors();        // debounced
+    detectExternalOp();   // sensors moved without us asking
+    checkTravelTimeout();
+    publishState();       // only on change
+  }
+};
+```
+
+`update()` is the inbound path — HomeKit telling us to do something.
+`loop()` is the outbound path — observing reality and reporting it back.
+Everything else is the state machine between them.
