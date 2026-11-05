@@ -229,3 +229,43 @@ struct GarageDoor : Service::GarageDoorOpener {
 `update()` is the inbound path — HomeKit telling us to do something.
 `loop()` is the outbound path — observing reality and reporting it back.
 Everything else is the state machine between them.
+
+## Verification
+
+What has actually run on hardware, as distinct from what compiles. The
+difference matters more than usual here, because this opens a door.
+
+### Verified 2026-11-05
+
+Breadboard, with an LED standing in for the relay and jumpers standing in for
+the limit switches.
+
+| Behaviour | How it was shown |
+|---|---|
+| `update()` inbound path | Tile tapped in the Home app; `commanded open` / `commanded close` logged |
+| `settle()` outbound path | Limit closed; `arrived open` / `arrived closed` logged and the tile followed |
+| External operation | Limit left while idle; `external operation detected` logged |
+| Debouncing | Jumpers worked repeatedly with no spurious transitions |
+| Travel timeout | Close commanded, limits left alone, verdict at 45 s |
+| Obstruction inference | Same run — `ObstructionDetected` set, and rendered in the Home app |
+| Obstruction clears | Next arrival at a limit cleared it, 56 s later |
+| Sensor fault and recovery | Both limits briefly active; refused to act, then cleared itself |
+| Travel progress log | Lines at exactly 10, 20, 30 and 40 s |
+| Control button | 3 s hold entered command mode; option 2 executed a restart |
+| Wi-Fi, NTP, web log | Connected, clock correct in NZDT, log served over HTTP |
+| HomeKit pairing | Paired from an iPhone; survived reboots and reflashes |
+
+One gotcha worth recording: re-pairing after removing the accessory failed with
+an out-of-sequence error until `H` was run. The controller had cached keys for
+the old Device ID and was attempting pair-verify instead of pair-setup. `H`
+regenerates the Device ID and keeps the Wi-Fi credentials.
+
+### Not yet exercised
+
+| Behaviour | Why it matters | What it needs |
+|---|---|---|
+| Opening-direction timeout | Same condition as closing with a different value, but has never run | An open command left to time out |
+| `canPulse()` rate limit | Stops a double tap pulsing the opener twice | Two commands inside `MIN_PULSE_INTERVAL_MS` |
+| Boot-time sensor fault | Decides whether a shorted wire is trusted at power-on | Both limits active while the board boots |
+| The relay | `D26` has only ever driven an LED | Stage three |
+| Real travel time | Sets how long before an obstruction is reported | Measuring the installed door |
