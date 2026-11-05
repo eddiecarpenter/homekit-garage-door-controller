@@ -18,7 +18,9 @@ void setup() {
   homeSpan.setStatusPin(PIN_STATUS_LED);
   homeSpan.setControlPin(PIN_CONTROL);
   homeSpan.setLogLevel(1);
-  homeSpan.enableWebLog(50, "pool.ntp.org", "NZST-12NZDT,M9.5.0,M4.1.0/3", "log");
+  // 100 entries: a door cycle writes about six, so this holds roughly a day's
+  // worth rather than the last few operations.
+  homeSpan.enableWebLog(100, "pool.ntp.org", "NZST-12NZDT,M9.5.0,M4.1.0/3", "log");
 
   // Category::GarageDoorOpeners is what makes the Home app render a garage
   // door and makes Siri ask for confirmation before acting.
