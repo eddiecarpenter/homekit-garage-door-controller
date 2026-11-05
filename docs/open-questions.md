@@ -15,6 +15,17 @@
 | Relay drive | Discrete 2N3904, not a prebuilt module — removes the active-low polarity trap |
 | Partially open door reports as | `OPEN`, so "left open" alerts fire |
 
+## Deferred
+
+**Set a real HomeKit pairing code before the relay is wired.** Bench testing
+runs on HomeSpan's published default, `46637726` — acceptable only while the
+relay is disconnected and the device can drive nothing but an indicator LED.
+Run `S` at the serial console with eight digits of your own before the relay
+goes onto the opener's terminals, and store them in a password manager:
+HomeSpan keeps only the SRP verifier, so the device cannot tell you the code
+afterwards. Changing the code does not break an existing pairing — the
+controller list is separate, and is only cleared by `U` or a factory reset.
+
 ## Needs a decision
 
 **Keep the Bluetooth unit as a fallback?** Keeping it means the relay parallels
