@@ -123,8 +123,8 @@ flag.
 **On travel timeout.** The expected sensor did not arrive within
 `TRAVEL_TIMEOUT_MS`. Report what the sensors actually say — anything that is
 not fully closed is reported as `OPEN`, never `STOPPED`, so that "garage left
-open" automations still fire. If the door was `CLOSING` and has not reached the
-closed limit, also set `ObstructionDetected`.
+open" automations still fire. If the door was moving under a command and has not
+reached the limit it was heading for, also set `ObstructionDetected`.
 
 **On external operation.** This one is easy to forget and important. If a
 sensor changes while we are idle and issued no pulse, somebody used the wall
@@ -136,19 +136,29 @@ drifts out of step with reality.
 ### Obstruction detection
 
 There is no current sensor and no obstruction output from the opener, so this
-is inferred: a close that has not reached the closed limit within
-`TRAVEL_TIMEOUT_MS` means something interrupted it. That covers both the door
-reversing all the way back to the open limit — the opener's own photo-eyes
-firing — and the door stopping somewhere in between. Clear the flag on the next
-successful arrival at either limit.
+is inferred: a door told to move that has not reached the limit it was heading
+for within `TRAVEL_TIMEOUT_MS` was interrupted by something. Clear the flag on
+the next successful arrival at either limit.
+
+Testing arrival needs the limit switches directly, not `sensedState()` — that
+reports anything not fully closed as `OPEN`, so a door stopped mid-travel and a
+door standing fully open are indistinguishable to it.
 
 **This opener does not fully reverse.** On hitting an obstacle it stops, backs
 off roughly 10 cm, and stops again — so the door comes to rest mid-travel with
 neither limit switch active. A narrower test for "has returned to the open
 limit" would never fire on this hardware. Do not simplify it back to one.
 
-Only closing counts. A door that fails to finish opening is not a safety event,
-so it is reported as a plain timeout with no obstruction flag.
+Both directions count. A door told to open that never arrives is in as much
+trouble as one that failed to close, and the `GarageDoorOpener` service has no
+separate fault characteristic — `ObstructionDetected` is the only error signal
+it offers, so it carries both.
+
+It will produce false positives. Someone stopping the door deliberately with the
+wall button looks exactly like an obstruction from here, because the only
+evidence either way is that the door did not arrive. `TRAVEL_TIMEOUT_MS` is set
+to 45 s to keep those rare; measuring the real travel time would let it come
+down, and with it the delay before a genuine obstruction is reported.
 
 It is a heuristic, not a measurement. It will catch the common case — someone
 left a bin under the door — and will not catch everything.

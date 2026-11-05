@@ -167,21 +167,31 @@ void GarageDoor::checkTravelTimeout(uint32_t now) {
   uint8_t cur = current.getVal();
   uint8_t s   = sensedState();
 
-  // A close that did not finish is the one timeout worth reporting as an
-  // obstruction. Either the opener's photo-eyes reversed the door all the way
-  // back to the open limit, or it stopped somewhere in between — both mean
-  // something interrupted it. Inferred, not measured: we have no obstruction
-  // sensor, only the door's failure to arrive.
+  // Did the door reach the limit it was heading for? sensedState() cannot
+  // answer this: it reports anything not fully closed as OPEN, so a door
+  // stopped mid-travel and a door standing fully open look identical to it.
+  // Only the limit switches themselves tell the two apart.
+  bool arrived = (cur == CLOSING && closedSw.stable) ||
+                 (cur == OPENING && openSw.stable);
+
+  // Told to move, and it did not arrive. We cannot distinguish an obstruction
+  // from a mechanical fault, and the GarageDoorOpener service has no
+  // characteristic for the difference — ObstructionDetected is the only error
+  // signal it offers, so it carries both, in either direction.
   //
-  // An open that does not finish is not a safety event, so it stays a plain
-  // timeout below.
-  if (cur == CLOSING && s != CLOSED) {
+  // Inferred, not measured: we have no obstruction sensor, only the door's
+  // failure to arrive. A door stopped deliberately with the wall button will
+  // report the same thing.
+  if ((cur == CLOSING || cur == OPENING) && !arrived) {
     obstruction.setVal(true);
-    current.setVal(OPEN);
-    target.setVal(TARGET_OPEN);
-    WEBLOG("close did not complete in %us — obstruction inferred (%s)",
+    current.setVal(s);
+    target.setVal(s == CLOSED ? TARGET_CLOSED : TARGET_OPEN);
+    WEBLOG("%s did not complete in %us — obstruction inferred (door is %s)",
+           cur == CLOSING ? "close" : "open",
            (unsigned)(TRAVEL_TIMEOUT_MS / 1000),
-           openSw.stable ? "reversed to the open limit" : "stopped mid-travel");
+           closedSw.stable ? "at the closed limit"
+                           : openSw.stable ? "at the open limit"
+                                           : "stopped mid-travel");
     return;
   }
 
