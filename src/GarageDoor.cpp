@@ -165,17 +165,26 @@ void GarageDoor::checkTravelTimeout(uint32_t now) {
   travelStart = 0;
 
   uint8_t cur = current.getVal();
-  if (cur == CLOSING && openSw.stable) {
-    // It was closing and it is back at the open limit: the opener's own
-    // safety reverse fired. Inferred, not measured.
+  uint8_t s   = sensedState();
+
+  // A close that did not finish is the one timeout worth reporting as an
+  // obstruction. Either the opener's photo-eyes reversed the door all the way
+  // back to the open limit, or it stopped somewhere in between — both mean
+  // something interrupted it. Inferred, not measured: we have no obstruction
+  // sensor, only the door's failure to arrive.
+  //
+  // An open that does not finish is not a safety event, so it stays a plain
+  // timeout below.
+  if (cur == CLOSING && s != CLOSED) {
     obstruction.setVal(true);
     current.setVal(OPEN);
     target.setVal(TARGET_OPEN);
-    WEBLOG("close reversed to open — obstruction inferred");
+    WEBLOG("close did not complete in %us — obstruction inferred (%s)",
+           (unsigned)(TRAVEL_TIMEOUT_MS / 1000),
+           openSw.stable ? "reversed to the open limit" : "stopped mid-travel");
     return;
   }
 
-  uint8_t s = sensedState();
   current.setVal(s);
   target.setVal(s == CLOSED ? TARGET_CLOSED : TARGET_OPEN);
   WEBLOG("travel timed out — door is %s", s == CLOSED ? "closed" : "not closed");

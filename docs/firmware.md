@@ -121,9 +121,10 @@ transition: report `OPEN` or `CLOSED`, stop the timer, clear any obstruction
 flag.
 
 **On travel timeout.** The expected sensor did not arrive within
-`TRAVEL_TIMEOUT_MS`. Report `STOPPED`. If the door was `CLOSING` and has
-returned to `OPEN`, the opener's own safety reverse almost certainly fired —
-set `ObstructionDetected`.
+`TRAVEL_TIMEOUT_MS`. Report what the sensors actually say — anything that is
+not fully closed is reported as `OPEN`, never `STOPPED`, so that "garage left
+open" automations still fire. If the door was `CLOSING` and has not reached the
+closed limit, also set `ObstructionDetected`.
 
 **On external operation.** This one is easy to forget and important. If a
 sensor changes while we are idle and issued no pulse, somebody used the wall
@@ -135,8 +136,19 @@ drifts out of step with reality.
 ### Obstruction detection
 
 There is no current sensor and no obstruction output from the opener, so this
-is inferred: a close that times out and ends with the door back at open means
-the safety reverse fired. Clear the flag on the next successful operation.
+is inferred: a close that has not reached the closed limit within
+`TRAVEL_TIMEOUT_MS` means something interrupted it. That covers both the door
+reversing all the way back to the open limit — the opener's own photo-eyes
+firing — and the door stopping somewhere in between. Clear the flag on the next
+successful arrival at either limit.
+
+**This opener does not fully reverse.** On hitting an obstacle it stops, backs
+off roughly 10 cm, and stops again — so the door comes to rest mid-travel with
+neither limit switch active. A narrower test for "has returned to the open
+limit" would never fire on this hardware. Do not simplify it back to one.
+
+Only closing counts. A door that fails to finish opening is not a safety event,
+so it is reported as a plain timeout with no obstruction flag.
 
 It is a heuristic, not a measurement. It will catch the common case — someone
 left a bin under the door — and will not catch everything.
