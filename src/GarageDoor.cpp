@@ -75,7 +75,7 @@ boolean GarageDoor::update() {
 
   pulse();
   current.setVal(want == TARGET_CLOSED ? CLOSING : OPENING);
-  travelStart = millis();
+  travelStart = lastProgressLog = millis();
   WEBLOG("commanded %s", want == TARGET_CLOSED ? "close" : "open");
   return true;
 }
@@ -88,6 +88,7 @@ void GarageDoor::loop() {
   bool a = closedSw.poll(now);
   bool b = openSw.poll(now);
   if (a || b) onSwitchChange(now);
+  logTravelProgress(now);
   checkTravelTimeout(now);
 }
 
@@ -148,7 +149,7 @@ void GarageDoor::onSwitchChange(uint32_t now) {
   // Bluetooth unit. Follow along so HomeKit stays truthful.
   if (cur == CLOSED) { current.setVal(OPENING); target.setVal(TARGET_OPEN); }
   else               { current.setVal(CLOSING); target.setVal(TARGET_CLOSED); }
-  travelStart = now;
+  travelStart = lastProgressLog = now;
   WEBLOG("external operation detected");
 }
 
@@ -158,6 +159,20 @@ void GarageDoor::settle(uint8_t state, uint8_t tgt, const char *name) {
   travelStart = 0;
   if (obstruction.getVal()) obstruction.setVal(false);
   WEBLOG("arrived %s", name);
+}
+
+// A heartbeat while the door is moving, so a travel that ends in a timeout
+// leaves a trail showing where it got to rather than 45 seconds of silence.
+void GarageDoor::logTravelProgress(uint32_t now) {
+  if (!travelStart) return;
+  if (now - lastProgressLog < PROGRESS_LOG_MS) return;
+  lastProgressLog = now;
+
+  uint8_t cur = current.getVal();
+  WEBLOG("%s, %us elapsed — closed=%d open=%d",
+         cur == CLOSING ? "closing" : cur == OPENING ? "opening" : "travelling",
+         (unsigned)((now - travelStart) / 1000),
+         closedSw.stable, openSw.stable);
 }
 
 void GarageDoor::checkTravelTimeout(uint32_t now) {

@@ -38,6 +38,7 @@ struct GarageDoor : Service::GarageDoorOpener {
   uint32_t pulseStart  = 0;   // 0 = relay not energised
   uint32_t lastPulse   = 0;
   uint32_t travelStart = 0;   // 0 = not travelling
+  uint32_t lastProgressLog = 0;
   bool fault = false;         // both limits active — impossible, so refuse to act
 
   GarageDoor();
@@ -61,6 +62,7 @@ private:
   uint8_t sensedState() const;
 
   void onSwitchChange(uint32_t now);
+  void logTravelProgress(uint32_t now);
   void settle(uint8_t state, uint8_t tgt, const char *name);
   void checkTravelTimeout(uint32_t now);
 };

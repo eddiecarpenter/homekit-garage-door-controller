@@ -37,6 +37,7 @@ constexpr bool RELAY_ACTIVE_HIGH = true;
 constexpr uint32_t PULSE_MS              = 500;    // wall-button press length
 constexpr uint32_t MIN_PULSE_INTERVAL_MS = 1000;   // rate limit
 constexpr uint32_t DEBOUNCE_MS           = 50;     // switch bounce and settle
+constexpr uint32_t PROGRESS_LOG_MS       = 10000;  // travel progress interval
 constexpr uint32_t TRAVEL_TIMEOUT_MS     = 45000;  // past this, either
                                                    // direction, an obstruction
                                                    // is inferred
