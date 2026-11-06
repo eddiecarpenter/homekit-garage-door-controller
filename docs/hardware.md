@@ -176,15 +176,16 @@ ESP32, six resistors, five capacitors, a button and the terminal blocks.
 
 Stripboard's copper strips run continuously. Seat the ESP32 across them and pin
 1 of the left header lands on the **same strip** as pin 1 of the right header,
-and so on for all 19 pairs — every opposing GPIO shorted, 3V3 shorted to GND.
+and so on for all 15 pairs — every opposing GPIO shorted, 3V3 shorted to GND.
 
 **Cut every strip passing under the board, in a line down the middle between
-the two pin rows.** About 19 cuts, which is exactly what a breadboard's centre
-channel provides for free. A spot-face cutter does it, or a 3-4 mm drill bit
+the two pin rows.** Fifteen cuts on the 30-pin board specified above —
+one per opposing pin pair — which is exactly what a breadboard's centre channel
+provides for free. A spot-face cutter does it, or a 3-4 mm drill bit
 twisted by hand; you are removing copper, not drilling through.
 
 The strips must run **perpendicular** to the headers. Running lengthwise along
-a header row would short all 19 pins of that row together, which cannot be
+a header row would short all 15 pins of that row together, which cannot be
 fixed by cutting.
 
 Choosing a board:
