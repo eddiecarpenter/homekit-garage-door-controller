@@ -82,6 +82,7 @@ Input closedSw, openSw, button;
 bool ledOn = false;
 uint32_t pressedAt  = 0;
 uint32_t lastReport = 0;
+uint32_t pulseStart = 0;   // 0 = not pulsing
 
 void led(bool on) {
   ledOn = on;
@@ -120,7 +121,7 @@ void setup() {
   Serial.printf("  open    D%-2d  jumper to GND -> LED on\n", PIN_SENSE_OPEN);
   Serial.printf("  button  D%-2d  press to GND\n", PIN_CONTROL);
   Serial.println("  1 = active (jumper closed / button pressed)");
-  Serial.println("  send 'l' to toggle the LED from the console");
+  Serial.println("  send 'l' to toggle the output, 'p' for one timed pulse");
   Serial.println();
   report("start");
 }
@@ -132,9 +133,23 @@ void loop() {
   if (Serial.available()) {
     int c = Serial.read();
     if (c == 'l' || c == 'L') {
+      pulseStart = 0;
       led(!ledOn);
       report(ledOn ? "LED forced ON" : "LED forced off");
     }
+    // The same pulse the real firmware sends the opener, so the bench test
+    // measures the contact closure the DoorWorks will actually receive.
+    if (c == 'p' || c == 'P') {
+      led(true);
+      pulseStart = now;
+      report("pulse start");
+    }
+  }
+
+  if (pulseStart && now - pulseStart >= PULSE_MS) {
+    pulseStart = 0;
+    led(false);
+    report("pulse end");
   }
 
   if (closedSw.poll(now)) {
@@ -159,7 +174,7 @@ void loop() {
 
   // Both limits active at once means a shorted wire or a jammed switch.
   // Blink so it is visible without reading the console.
-  if (closedSw.stable && openSw.stable) {
+  if (closedSw.stable && openSw.stable && !pulseStart) {
     bool phase = (now / BLINK_MS) & 1;
     if (phase != ledOn) led(phase);
   }
