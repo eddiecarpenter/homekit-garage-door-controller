@@ -260,6 +260,23 @@ an out-of-sequence error until `H` was run. The controller had cached keys for
 the old Device ID and was attempting pair-verify instead of pair-setup. `H`
 regenerates the Device ID and keeps the Wi-Fi credentials.
 
+### Verified 2026-11-06 — relay bench test
+
+CW-025 opto-isolated module, jumper on high-level trigger, 10 k pull-down on
+`IN`, opener terminals disconnected, meter across `COM` and `NO`.
+
+| Behaviour | Result |
+|---|---|
+| Contacts at rest | Open |
+| Contacts through repeated resets | Stayed open |
+| Timed pulse (`p`) | Contacts closed for `PULSE_MS`, then released |
+| Contact polarity | Continuity only while the output is driven — `NO`, not `NC` |
+
+The reset test is the one that justifies the whole arrangement: it proves a
+reboot, a brownout or a reflash cannot operate the opener. Until it was run,
+the claim that the 10 k pull-down holds `IN` down through the boot window was
+only an argument on paper.
+
 ### Not yet exercised
 
 | Behaviour | Why it matters | What it needs |
@@ -267,5 +284,5 @@ regenerates the Device ID and keeps the Wi-Fi credentials.
 | Opening-direction timeout | Same condition as closing with a different value, but has never run | An open command left to time out |
 | `canPulse()` rate limit | Stops a double tap pulsing the opener twice | Two commands inside `MIN_PULSE_INTERVAL_MS` |
 | Boot-time sensor fault | Decides whether a shorted wire is trusted at power-on | Both limits active while the board boots |
-| The relay | `D26` has only ever driven an LED | Stage three |
+| The relay, driven from HomeKit | Bench-tested standalone, but a tile tap has never reached it | Flashing `esp32dev` with the relay wired |
 | Real travel time | Sets how long before an obstruction is reported | Measuring the installed door |

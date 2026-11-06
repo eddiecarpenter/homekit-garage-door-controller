@@ -12,7 +12,7 @@
 | Toolchain | PlatformIO |
 | Power | 5 V USB from the ceiling socket |
 | Buzzer | None — opener photo-eyes are the safety mechanism |
-| Relay drive | Discrete 2N3904, not a prebuilt module — removes the active-low polarity trap |
+| Relay drive | CW-025 opto-isolated module, jumper on high-level trigger, 10 k pull-down on `IN` — the same active-high guarantee the discrete design was chosen for, without the soldering. Bench-tested 2026-11-06 |
 | Partially open door reports as | `OPEN`, so "left open" alerts fire |
 | Wi-Fi coverage at the opener | Non-issue — the router is in the garage |
 
