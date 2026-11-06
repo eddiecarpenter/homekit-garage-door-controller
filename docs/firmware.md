@@ -271,6 +271,8 @@ CW-025 opto-isolated module, jumper on high-level trigger, 10 k pull-down on
 | Contacts through repeated resets | Stayed open |
 | Timed pulse (`p`) | Contacts closed for `PULSE_MS`, then released |
 | Contact polarity | Continuity only while the output is driven — `NO`, not `NC` |
+| Tile tap to contact closure | Full chain: Home app, HAP, `update()`, 500 ms pulse, relay click |
+| `canPulse()` rate limit | Two commands arrived in the same second; the second was refused |
 
 The reset test is the one that justifies the whole arrangement: it proves a
 reboot, a brownout or a reflash cannot operate the opener. Until it was run,
@@ -282,7 +284,5 @@ only an argument on paper.
 | Behaviour | Why it matters | What it needs |
 |---|---|---|
 | Opening-direction timeout | Same condition as closing with a different value, but has never run | An open command left to time out |
-| `canPulse()` rate limit | Stops a double tap pulsing the opener twice | Two commands inside `MIN_PULSE_INTERVAL_MS` |
 | Boot-time sensor fault | Decides whether a shorted wire is trusted at power-on | Both limits active while the board boots |
-| The relay, driven from HomeKit | Bench-tested standalone, but a tile tap has never reached it | Flashing `esp32dev` with the relay wired |
 | Real travel time | Sets how long before an obstruction is reported | Measuring the installed door |
