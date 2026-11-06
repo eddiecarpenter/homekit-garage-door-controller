@@ -7,7 +7,7 @@
 | HomeKit integration route | Native HAP on the device, via HomeSpan |
 | Microcontroller | ESP32 (ESP32-WROOM-32) |
 | Opener interface | Dry contact relay across `WALL SWITCH` / `COM` |
-| Door state sensing | Two magnetic reed switches |
+| Door state sensing | Two KW12-3 roller microswitches on the rail. Mechanical contacts need wetting, so each input gets a 1 k pull-up to 3V3 and a 100 ohm series resistor — see the dry-circuit note in [hardware.md](hardware.md). The reed wiring in [circuit.md](circuit.md) is the alternative, not the current design |
 | Remote access | Existing Apple TV HD as Home hub |
 | Toolchain | PlatformIO |
 | Power | 5 V USB from the ceiling socket |
