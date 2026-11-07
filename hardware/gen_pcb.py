@@ -100,8 +100,11 @@ PLACEMENT = {
     "R4":  (168.0, 114.0, 0),
     "C4":  (164.0, 120.0, 0),
 
-    # Screw terminals along the right edge, so field wiring leaves the board
-    # the short way and never crosses it.
+    # Field wiring along the right edge, so it leaves the board the short way
+    # and never crosses it. J4 and J5 are 3-pin headers like J3; only J6, the
+    # 5 V inlet, is still a screw terminal. Both limit-switch headers run
+    # downward from pad 1, so they take 5.08 mm of height each instead of the
+    # 15 mm width the terminal blocks took.
     "J4":  (184.0, 100.0, 0),
     "J5":  (184.0, 114.0, 0),
     "J6":  (184.0, 138.0, 0),
@@ -134,7 +137,7 @@ SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
 # above each block, which is exactly where the label that tells you what to
 # wire into it has to go - and of the two, "J4 CLOSED" on the board beats "J4"
 # on the board and "closed limit" only in the README.
-LABELS = [(188.0,  92.5, "J4 CLOSED", 1.0), (188.0, 107.0, "J5 OPEN", 1.0),
+LABELS = [(188.0,  96.0, "J4 CLOSED", 1.0), (188.0, 110.5, "J5 OPEN", 1.0),
           (188.0, 130.0, "J6 5V IN",  1.0), (174.0, 127.0, "RELAY",   1.0),
           # 0.8 mm is the board's minimum silk text height, not a free choice.
           (131.0,  84.0, "ANTENNA - NO POUR", 0.8),

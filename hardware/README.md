@@ -293,7 +293,7 @@ job.
 It costs a 6 mm slot in the ground plane, which is the honest price. On a board
 whose fastest edge is a 500 ms relay pulse, that is not worth a third layer.
 
-### Two things the tact switch and the terminal blocks taught
+### Two things the tact switch and the connectors taught
 
 `SW_PUSH_6mm` has four legs in two internally connected pairs, numbered 1, 1,
 2, 2. KiCad does not know the pairs are joined inside the switch, so it asks
@@ -302,10 +302,33 @@ both its legs sit in the ground pour.
 
 `J4`, `J5` and `J6` carry their reference designator inside the silkscreen
 label — `J4 CLOSED`, not `J4` plus a separate `CLOSED`. KiCad auto-places a
-reference just above each terminal block, which is exactly where the label
-telling you what to wire into it has to go, and they collided. Of the two,
+reference just above each connector, which is exactly where the label telling
+you what to wire into it has to go, and they collided. Of the two,
 `J4 CLOSED` on the board beats `J4` on the board and "closed limit" only in
-this file.
+this file. This outlived the terminal blocks that caused it: `J4` and `J5` are
+2.54 mm headers now and the collision would not recur, but one piece of silk
+per connector saying both things is still better than two.
+
+### Field connectors
+
+| | Part | Carries |
+|---|---|---|
+| `J3` | 3-pin header, 2.54 mm | Relay module flying lead: `DC+`, `DC-`, `IN` |
+| `J4` | 3-pin header, 2.54 mm | Closed limit: signal, GND return, shield drain |
+| `J5` | 3-pin header, 2.54 mm | Open limit: signal, GND return, shield drain |
+| `J6` | 2-way screw terminal, 5 mm | Hardwired 5 V in |
+
+`J4` and `J5` were 3-way screw terminals and are headers now, which is worth
+flagging rather than burying. A 2.54 mm header with a crimped housing has no
+strain relief and backs out under vibration, and these two cables run the
+length of the garage to switches on a moving rail — which is exactly the
+service a screw terminal is better at. `J3` is a different case: a short
+flying lead to a module sitting beside the board.
+
+If the limit-switch connections ever work loose, this is the first place to
+look, and swapping those two footprints back is a one-line change in
+`circuit.py`. Whatever is used, strain-relieve both cables at the enclosure
+wall so the connector is never what takes the pull.
 
 ### The antenna, honestly
 
