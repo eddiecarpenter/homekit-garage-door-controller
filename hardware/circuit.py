@@ -56,8 +56,6 @@ COMPONENTS = {
     "J5":  ("Connector_Generic:Conn_01x03", "Switch open",
             "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
             "Open limit: 1 signal, 2 GND return, 3 shield drain"),
-    "J6":  ("Connector_Generic:Conn_01x02", "5V in",
-            "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal", "Hardwired 5 V instead of USB"),
     "SW1": ("Switch:SW_Push", "Control", "Button_Switch_THT:SW_PUSH_6mm", "HomeSpan pairing / reset"),
     "R2":  ("Device:R", "10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", "Relay IN pull-down - SAFETY"),
     "R3":  ("Device:R", "100R", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", "Closed switch series, and C3 discharge limit"),
@@ -76,9 +74,9 @@ COMPONENTS = {
 # protects the pin and limits C3's discharge into the closing contacts to
 # roughly 33 mA, which is what stops the switch pitting itself shut.
 NETS = {
-    "+5V":          [("J1", "15"), ("J6", "1"), ("J3", "1")],
+    "+5V":          [("J1", "15"), ("J3", "1")],
     "+3V3":         [("J2", "15"), ("C1", "1"), ("C2", "1"), ("R5", "1"), ("R6", "1")],
-    "GND":          [("J1", "14"), ("J2", "14"), ("J3", "2"), ("J6", "2"), ("R2", "2"),
+    "GND":          [("J1", "14"), ("J2", "14"), ("J3", "2"), ("R2", "2"),
                      ("C1", "2"), ("C2", "2"), ("C3", "2"), ("C4", "2"),
                      ("SW1", "2"), ("J4", "2"), ("J4", "3"), ("J5", "2"), ("J5", "3")],
     "RELAY_IN":     [("J1", "9"),  ("R2", "1"), ("J3", "3")],

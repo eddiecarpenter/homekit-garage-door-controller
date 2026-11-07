@@ -936,164 +936,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Generic:Conn_01x02"
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Conn_01x02"
-				(at 0 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "connector"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Connector*:*_1x??_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Conn_01x02_1_1"
-				(rectangle
-					(start -1.27 1.27)
-					(end 1.27 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(rectangle
-					(start -1.27 0.127)
-					(end 0 -0.127)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -1.27 -2.413)
-					(end 0 -2.667)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -5.08 0 0)
-					(length 3.81)
-					(name "Pin_1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -2.54 0)
-					(length 3.81)
-					(name "Pin_2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Switch:SW_Push"
 			(pin_numbers
 				(hide yes)
@@ -2488,111 +2330,8 @@
 		(uuid "a2761590-c006-59a1-b57f-f2b0a15b12bb")
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x02")
-		(at 50.8 128.27 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "1f6602d6-0e2c-59b5-9983-72d8458a8d5d")
-		(property "Reference" "J6"
-			(at 63.5 125.73 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "5V in"
-			(at 63.5 130.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
-			(at 63.5 133.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 135.89 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 63.5 138.43 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "garage-controller"
-				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "J6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 45.72 128.27)
-			(xy 43.18 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "16dc8aad-d79f-58bc-b2a8-8d54a7d0b441")
-	)
-	(label "+5V"
-		(at 43.18 128.27 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "9b87adee-c46a-547a-87ac-f51b7dfe6d1a")
-	)
-	(wire
-		(pts
-			(xy 45.72 130.81)
-			(xy 43.18 130.81)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "de1d830e-2018-5662-9cb8-e06b15596090")
-	)
-	(label "GND"
-		(at 43.18 130.81 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "61237f97-6ee8-5858-af1f-dd9169fba38d")
-	)
-	(symbol
 		(lib_id "Switch:SW_Push")
-		(at 127 127 0)
+		(at 50.8 127 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2600,7 +2339,7 @@
 		(dnp no)
 		(uuid "8ee77ae3-d0e8-59af-bbf6-53848a5e6e55")
 		(property "Reference" "SW1"
-			(at 139.7 124.46 0)
+			(at 63.5 124.46 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2608,7 +2347,7 @@
 			)
 		)
 		(property "Value" "Control"
-			(at 139.7 129.54 0)
+			(at 63.5 129.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2616,7 +2355,7 @@
 			)
 		)
 		(property "Footprint" "Button_Switch_THT:SW_PUSH_6mm"
-			(at 139.7 132.08 0)
+			(at 63.5 132.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2625,7 +2364,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 139.7 134.62 0)
+			(at 63.5 134.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2634,7 +2373,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 139.7 137.16 0)
+			(at 63.5 137.16 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2653,8 +2392,8 @@
 	)
 	(wire
 		(pts
-			(xy 121.92 127)
-			(xy 119.38 127)
+			(xy 45.72 127)
+			(xy 43.18 127)
 		)
 		(stroke
 			(width 0)
@@ -2663,7 +2402,7 @@
 		(uuid "95649031-e450-5a21-9399-6cd74fb2b1c9")
 	)
 	(label "BTN"
-		(at 119.38 127 180)
+		(at 43.18 127 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2674,8 +2413,8 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 127)
-			(xy 134.62 127)
+			(xy 55.88 127)
+			(xy 58.42 127)
 		)
 		(stroke
 			(width 0)
@@ -2684,7 +2423,7 @@
 		(uuid "732f6e20-576d-5dc6-85bd-4200e0f40f31")
 	)
 	(label "GND"
-		(at 134.62 127 0)
+		(at 58.42 127 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2695,7 +2434,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 203.2 130.81 0)
+		(at 127 130.81 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2703,7 +2442,7 @@
 		(dnp no)
 		(uuid "725e57f7-12ad-50f6-a24a-0150f9fbf796")
 		(property "Reference" "R2"
-			(at 215.9 128.27 0)
+			(at 139.7 128.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2711,6 +2450,109 @@
 			)
 		)
 		(property "Value" "10k"
+			(at 139.7 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 139.7 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 139.7 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "garage-controller"
+				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 127 127)
+			(xy 127 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5651e73c-0ec3-566e-87ed-a6162d8003fb")
+	)
+	(label "RELAY_IN"
+		(at 127 124.46 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "50cd6c3f-f701-5056-8c46-5c593e393428")
+	)
+	(wire
+		(pts
+			(xy 127 134.62)
+			(xy 127 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "85cbdfaf-4fd1-5b5b-a44b-12f356f1960f")
+	)
+	(label "GND"
+		(at 127 137.16 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "afe23c12-b798-56e1-aae4-7cb713b4d404")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 203.2 130.81 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "af698aa0-da36-5e8e-b990-63f0cbe2bf47")
+		(property "Reference" "R3"
+			(at 215.9 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100R"
 			(at 215.9 133.35 0)
 			(effects
 				(font
@@ -2748,7 +2590,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "R2")
+					(reference "R3")
 					(unit 1)
 				)
 			)
@@ -2763,9 +2605,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5651e73c-0ec3-566e-87ed-a6162d8003fb")
+		(uuid "a8fd82a3-5839-5349-a6f1-0d4bed5368fd")
 	)
-	(label "RELAY_IN"
+	(label "SENSE_CLOSED"
 		(at 203.2 124.46 90)
 		(effects
 			(font
@@ -2773,7 +2615,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "50cd6c3f-f701-5056-8c46-5c593e393428")
+		(uuid "66079388-ffad-5e12-a570-7cc0dc96bfd8")
 	)
 	(wire
 		(pts
@@ -2784,9 +2626,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "85cbdfaf-4fd1-5b5b-a44b-12f356f1960f")
+		(uuid "d0c10930-7d43-5ee0-a2f5-497cab4542fd")
 	)
-	(label "GND"
+	(label "SW_CLOSED"
 		(at 203.2 137.16 270)
 		(effects
 			(font
@@ -2794,7 +2636,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "afe23c12-b798-56e1-aae4-7cb713b4d404")
+		(uuid "79b5cbb2-7aba-5f3c-9f8a-6c2b6cb27ced")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -2804,8 +2646,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "af698aa0-da36-5e8e-b990-63f0cbe2bf47")
-		(property "Reference" "R3"
+		(uuid "a9a3c7b4-a35c-5bbb-a5c8-52eb695c430f")
+		(property "Reference" "R4"
 			(at 292.1 128.27 0)
 			(effects
 				(font
@@ -2851,7 +2693,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "R3")
+					(reference "R4")
 					(unit 1)
 				)
 			)
@@ -2866,9 +2708,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a8fd82a3-5839-5349-a6f1-0d4bed5368fd")
+		(uuid "e2f88923-6bbb-5b8d-858c-5a06a8c312d0")
 	)
-	(label "SENSE_CLOSED"
+	(label "SENSE_OPEN"
 		(at 279.4 124.46 90)
 		(effects
 			(font
@@ -2876,7 +2718,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "66079388-ffad-5e12-a570-7cc0dc96bfd8")
+		(uuid "9ad3759e-b020-596c-91a7-e7d1c7e113da")
 	)
 	(wire
 		(pts
@@ -2887,9 +2729,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d0c10930-7d43-5ee0-a2f5-497cab4542fd")
+		(uuid "8bcc24bc-19c0-5dc3-89d2-cff9d8e03454")
 	)
-	(label "SW_CLOSED"
+	(label "SW_OPEN"
 		(at 279.4 137.16 270)
 		(effects
 			(font
@@ -2897,7 +2739,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "79b5cbb2-7aba-5f3c-9f8a-6c2b6cb27ced")
+		(uuid "ffd00d26-90d3-590b-ad49-6b1ccd3c1296")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -2907,8 +2749,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a9a3c7b4-a35c-5bbb-a5c8-52eb695c430f")
-		(property "Reference" "R4"
+		(uuid "09d6e277-7288-579c-9a36-da911f6ac953")
+		(property "Reference" "R5"
 			(at 368.3 128.27 0)
 			(effects
 				(font
@@ -2916,7 +2758,7 @@
 				)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "1k"
 			(at 368.3 133.35 0)
 			(effects
 				(font
@@ -2954,7 +2796,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "R4")
+					(reference "R5")
 					(unit 1)
 				)
 			)
@@ -2969,9 +2811,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e2f88923-6bbb-5b8d-858c-5a06a8c312d0")
+		(uuid "670d4d86-3496-5213-ab3e-d4b22cdbe9c2")
 	)
-	(label "SENSE_OPEN"
+	(label "+3V3"
 		(at 355.6 124.46 90)
 		(effects
 			(font
@@ -2979,7 +2821,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9ad3759e-b020-596c-91a7-e7d1c7e113da")
+		(uuid "6b59d5e8-6c0e-5c44-b4da-12e495e62bc7")
 	)
 	(wire
 		(pts
@@ -2990,9 +2832,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8bcc24bc-19c0-5dc3-89d2-cff9d8e03454")
+		(uuid "b904b3f5-a58c-5cc7-9c83-f54e03fa88aa")
 	)
-	(label "SW_OPEN"
+	(label "SENSE_CLOSED"
 		(at 355.6 137.16 270)
 		(effects
 			(font
@@ -3000,7 +2842,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "ffd00d26-90d3-590b-ad49-6b1ccd3c1296")
+		(uuid "585b9a4e-6391-5dfc-a7c6-308d8e6f03d9")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -3010,8 +2852,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "09d6e277-7288-579c-9a36-da911f6ac953")
-		(property "Reference" "R5"
+		(uuid "8df9a933-d5c4-5555-b274-e087a7985a74")
+		(property "Reference" "R6"
 			(at 63.5 204.47 0)
 			(effects
 				(font
@@ -3057,7 +2899,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "R5")
+					(reference "R6")
 					(unit 1)
 				)
 			)
@@ -3072,7 +2914,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "670d4d86-3496-5213-ab3e-d4b22cdbe9c2")
+		(uuid "ac5c0429-bd58-5466-8743-7b82a1a7411d")
 	)
 	(label "+3V3"
 		(at 50.8 200.66 90)
@@ -3082,7 +2924,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6b59d5e8-6c0e-5c44-b4da-12e495e62bc7")
+		(uuid "28e4a368-608a-5344-bab4-545b53821f67")
 	)
 	(wire
 		(pts
@@ -3093,9 +2935,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b904b3f5-a58c-5cc7-9c83-f54e03fa88aa")
+		(uuid "8709f15a-00eb-5f2d-a476-4a43a9bea17d")
 	)
-	(label "SENSE_CLOSED"
+	(label "SENSE_OPEN"
 		(at 50.8 213.36 270)
 		(effects
 			(font
@@ -3103,18 +2945,18 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "585b9a4e-6391-5dfc-a7c6-308d8e6f03d9")
+		(uuid "980d78b5-aec1-5e33-9b5a-44c5ac37b4d1")
 	)
 	(symbol
-		(lib_id "Device:R")
+		(lib_id "Device:C_Polarized")
 		(at 127 207.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8df9a933-d5c4-5555-b274-e087a7985a74")
-		(property "Reference" "R6"
+		(uuid "8353aef4-d7cb-51bd-9aae-e66954257bd7")
+		(property "Reference" "C1"
 			(at 139.7 204.47 0)
 			(effects
 				(font
@@ -3122,7 +2964,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "100uF"
 			(at 139.7 209.55 0)
 			(effects
 				(font
@@ -3130,7 +2972,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
 			(at 139.7 212.09 0)
 			(effects
 				(font
@@ -3160,7 +3002,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "R6")
+					(reference "C1")
 					(unit 1)
 				)
 			)
@@ -3175,7 +3017,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ac5c0429-bd58-5466-8743-7b82a1a7411d")
+		(uuid "a5a7251f-087d-5eb8-9620-f2d19280d796")
 	)
 	(label "+3V3"
 		(at 127 200.66 90)
@@ -3185,7 +3027,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "28e4a368-608a-5344-bab4-545b53821f67")
+		(uuid "64eb565b-956a-5492-b287-34104c455cad")
 	)
 	(wire
 		(pts
@@ -3196,9 +3038,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8709f15a-00eb-5f2d-a476-4a43a9bea17d")
+		(uuid "f4d9a81f-7bf6-5c35-9919-b19b901bd70f")
 	)
-	(label "SENSE_OPEN"
+	(label "GND"
 		(at 127 213.36 270)
 		(effects
 			(font
@@ -3206,18 +3048,18 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "980d78b5-aec1-5e33-9b5a-44c5ac37b4d1")
+		(uuid "9ac9b980-52f7-58c6-ae3b-aa4fd85c8446")
 	)
 	(symbol
-		(lib_id "Device:C_Polarized")
+		(lib_id "Device:C")
 		(at 203.2 207.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8353aef4-d7cb-51bd-9aae-e66954257bd7")
-		(property "Reference" "C1"
+		(uuid "edfff124-42fc-53b3-b7d8-0c8b56bd0dd7")
+		(property "Reference" "C2"
 			(at 215.9 204.47 0)
 			(effects
 				(font
@@ -3225,7 +3067,7 @@
 				)
 			)
 		)
-		(property "Value" "100uF"
+		(property "Value" "10uF"
 			(at 215.9 209.55 0)
 			(effects
 				(font
@@ -3233,7 +3075,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm"
 			(at 215.9 212.09 0)
 			(effects
 				(font
@@ -3263,7 +3105,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "C1")
+					(reference "C2")
 					(unit 1)
 				)
 			)
@@ -3278,7 +3120,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a5a7251f-087d-5eb8-9620-f2d19280d796")
+		(uuid "4d57f2d8-e40e-5f76-9a41-8d4d70413120")
 	)
 	(label "+3V3"
 		(at 203.2 200.66 90)
@@ -3288,7 +3130,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "64eb565b-956a-5492-b287-34104c455cad")
+		(uuid "88c441af-f534-500e-916c-63b2a95e4853")
 	)
 	(wire
 		(pts
@@ -3299,7 +3141,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f4d9a81f-7bf6-5c35-9919-b19b901bd70f")
+		(uuid "a9e21394-743c-5e13-9185-fa1225e1c2be")
 	)
 	(label "GND"
 		(at 203.2 213.36 270)
@@ -3309,7 +3151,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9ac9b980-52f7-58c6-ae3b-aa4fd85c8446")
+		(uuid "21e37602-d1ae-58c4-9f0b-051a7be9e0b0")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -3319,8 +3161,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "edfff124-42fc-53b3-b7d8-0c8b56bd0dd7")
-		(property "Reference" "C2"
+		(uuid "d66e195c-ace0-5687-8deb-9e2d5ed3a699")
+		(property "Reference" "C3"
 			(at 292.1 204.47 0)
 			(effects
 				(font
@@ -3328,7 +3170,7 @@
 				)
 			)
 		)
-		(property "Value" "10uF"
+		(property "Value" "100nF"
 			(at 292.1 209.55 0)
 			(effects
 				(font
@@ -3336,7 +3178,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 			(at 292.1 212.09 0)
 			(effects
 				(font
@@ -3366,7 +3208,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "C2")
+					(reference "C3")
 					(unit 1)
 				)
 			)
@@ -3381,9 +3223,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4d57f2d8-e40e-5f76-9a41-8d4d70413120")
+		(uuid "7681b7bb-6455-559a-8f41-39aaddfa890e")
 	)
-	(label "+3V3"
+	(label "SENSE_CLOSED"
 		(at 279.4 200.66 90)
 		(effects
 			(font
@@ -3391,7 +3233,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "88c441af-f534-500e-916c-63b2a95e4853")
+		(uuid "95a22450-7acb-552b-8008-7f8140f927a2")
 	)
 	(wire
 		(pts
@@ -3402,7 +3244,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a9e21394-743c-5e13-9185-fa1225e1c2be")
+		(uuid "585b834e-e0b3-5352-8c01-4223c1562e6c")
 	)
 	(label "GND"
 		(at 279.4 213.36 270)
@@ -3412,7 +3254,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "21e37602-d1ae-58c4-9f0b-051a7be9e0b0")
+		(uuid "fbe467b5-01d3-56b1-ae93-749eb08fe645")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -3422,8 +3264,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d66e195c-ace0-5687-8deb-9e2d5ed3a699")
-		(property "Reference" "C3"
+		(uuid "b62a5c01-18ab-5cf8-9ffa-69d1513dd880")
+		(property "Reference" "C4"
 			(at 368.3 204.47 0)
 			(effects
 				(font
@@ -3469,7 +3311,7 @@
 		(instances
 			(project "garage-controller"
 				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "C3")
+					(reference "C4")
 					(unit 1)
 				)
 			)
@@ -3484,113 +3326,10 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7681b7bb-6455-559a-8f41-39aaddfa890e")
-	)
-	(label "SENSE_CLOSED"
-		(at 355.6 200.66 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "95a22450-7acb-552b-8008-7f8140f927a2")
-	)
-	(wire
-		(pts
-			(xy 355.6 210.82)
-			(xy 355.6 213.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "585b834e-e0b3-5352-8c01-4223c1562e6c")
-	)
-	(label "GND"
-		(at 355.6 213.36 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fbe467b5-01d3-56b1-ae93-749eb08fe645")
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 50.8 283.21 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "b62a5c01-18ab-5cf8-9ffa-69d1513dd880")
-		(property "Reference" "C4"
-			(at 63.5 280.67 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100nF"
-			(at 63.5 285.75 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
-			(at 63.5 288.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 290.83 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 63.5 293.37 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(instances
-			(project "garage-controller"
-				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
-					(reference "C4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 50.8 279.4)
-			(xy 50.8 276.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
 		(uuid "1cd2a992-15eb-50ba-a34e-018894f9799a")
 	)
 	(label "SENSE_OPEN"
-		(at 50.8 276.86 90)
+		(at 355.6 200.66 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3601,8 +3340,8 @@
 	)
 	(wire
 		(pts
-			(xy 50.8 287.02)
-			(xy 50.8 289.56)
+			(xy 355.6 210.82)
+			(xy 355.6 213.36)
 		)
 		(stroke
 			(width 0)
@@ -3611,7 +3350,7 @@
 		(uuid "332169cd-b3dc-5a7c-a3e1-6b2dc25a96d0")
 	)
 	(label "GND"
-		(at 50.8 289.56 270)
+		(at 355.6 213.36 270)
 		(effects
 			(font
 				(size 1.27 1.27)

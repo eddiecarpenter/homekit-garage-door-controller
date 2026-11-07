@@ -161,8 +161,7 @@ costs about the same and saves a second order when you want a different value.
 |---|---|---|---|
 | 15 | USB power supply | 5 V, 1 A minimum | **Have one** — USB-C charger | — |
 | 16 | Enclosure | ABS, approx 100 x 70 x 30 mm | $5 |
-| 17 | Terminal block | 1 x 2-way, 5 mm pitch, for `J6` | $1 |
-| 17b | Pin headers | 3 x 1x03, 2.54 mm, for `J3` `J4` `J5` + crimp housings | $2 |
+| 17 | Pin headers | 3 x 1x03, 2.54 mm, for `J3` `J4` `J5` + crimp housings | $2 |
 | 18 | Stripboard | Veroboard, approx 100 x 70 mm | $2 |
 | 19 | Pin sockets | 2 x 1x19, 2.54 mm, for the dev board | $2 |
 | | | **Install total** | **~$17** |

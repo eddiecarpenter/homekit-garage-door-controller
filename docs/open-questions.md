@@ -10,7 +10,7 @@
 | Door state sensing | Two KW12-3 roller microswitches on the rail. Mechanical contacts need wetting, so each input gets a 1 k pull-up to 3V3 and a 100 ohm series resistor — see the dry-circuit note in [hardware.md](hardware.md). The reed wiring in [circuit.md](circuit.md) is the alternative, not the current design |
 | Remote access | Existing Apple TV HD as Home hub |
 | Toolchain | PlatformIO |
-| Power | 5 V USB from the ceiling socket |
+| Power | 5 V USB from the ceiling socket, into the dev board's own USB-C. No 5 V inlet on the PCB: `VIN` feeds the relay module, proven on the bench 2026-11-06. Strain-relieve the cable at the enclosure — that connector is the build's weakest joint |
 | Buzzer | None — opener photo-eyes are the safety mechanism |
 | Relay drive | CW-025 opto-isolated module, jumper on high-level trigger, 10 k pull-down on `IN` — the same active-high guarantee the discrete design was chosen for, without the soldering. Bench-tested 2026-11-06 |
 | Partially open door reports as | `OPEN`, so "left open" alerts fire |

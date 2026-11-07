@@ -300,7 +300,7 @@ whose fastest edge is a 500 ms relay pulse, that is not worth a third layer.
 for copper between them: pad 1 needed a 6.5 mm track, pad 2 did not, because
 both its legs sit in the ground pour.
 
-`J4`, `J5` and `J6` carry their reference designator inside the silkscreen
+`J4` and `J5` carry their reference designator inside the silkscreen
 label — `J4 CLOSED`, not `J4` plus a separate `CLOSED`. KiCad auto-places a
 reference just above each connector, which is exactly where the label telling
 you what to wire into it has to go, and they collided. Of the two,
@@ -316,7 +316,6 @@ per connector saying both things is still better than two.
 | `J3` | 3-pin header, 2.54 mm | Relay module flying lead: `DC+`, `DC-`, `IN` |
 | `J4` | 3-pin header, 2.54 mm | Closed limit: signal, GND return, shield drain |
 | `J5` | 3-pin header, 2.54 mm | Open limit: signal, GND return, shield drain |
-| `J6` | 2-way screw terminal, 5 mm | Hardwired 5 V in |
 
 `J4` and `J5` were 3-way screw terminals and are headers now, which is worth
 flagging rather than burying. A 2.54 mm header with a crimped housing has no
@@ -436,10 +435,25 @@ changes.
 
 ## Power
 
-`+5V` originates at `J1` pin 15, so the USB supply plugs into the dev board's
-own connector and the PCB takes 5 V back off the header.
+**Everything is powered through the dev board's own USB-C connector.** There is
+no 5 V inlet on this board. `+5V` originates at `J1` pin 15, so the PCB takes
+5 V back off the header and passes it to the relay module at `J3` pin 1. That
+is the whole net: two nodes.
 
-`J6` is an optional 2-pin terminal block on the same net for hardwiring 5 V
-instead. A screw terminal is mechanically sounder than a USB plug for something
-living on a ceiling for years, and it keeps the dev board's connector out of
-service entirely. Populate one or the other, never both.
+This works because `VIN` is fed from USB through a diode on the dev board, and
+it was demonstrated rather than assumed — the relay bench test of 2026-11-06
+ran with the module powered from `VIN` on a USB-powered board, and the contacts
+closed on command. `VIN` sits near 4.7 V rather than 5 V because of that diode,
+which a 5 V relay pulls in on comfortably.
+
+`J6`, a 2-pin screw terminal for hardwiring 5 V, was on this board and has been
+removed. What it bought was mechanical: a screw terminal outlasts a USB plug on
+something living on a ceiling for years, and it kept the dev board's connector
+out of service. With it gone, **the dev board's USB-C connector is the single
+mechanical weak point of the build** — it is a surface-mount part on a cheap
+module, and it is what the supply cable hangs off.
+
+So strain-relieve the USB cable at the enclosure wall, with a gland or a
+P-clip, so that any pull is taken by the box and not by the connector. If it
+ever does fail, restoring `J6` is a four-line change: add it back to
+`COMPONENTS`, to `+5V` and `GND` in `NETS`, and to `PLACEMENT`.

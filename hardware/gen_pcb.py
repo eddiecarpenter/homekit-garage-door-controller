@@ -101,13 +101,11 @@ PLACEMENT = {
     "C4":  (164.0, 120.0, 0),
 
     # Field wiring along the right edge, so it leaves the board the short way
-    # and never crosses it. J4 and J5 are 3-pin headers like J3; only J6, the
-    # 5 V inlet, is still a screw terminal. Both limit-switch headers run
-    # downward from pad 1, so they take 5.08 mm of height each instead of the
-    # 15 mm width the terminal blocks took.
+    # and never crosses it. Both are 3-pin headers like J3, running downward
+    # from pad 1, so they take 5.08 mm of height each instead of the 15 mm
+    # width the screw terminals they replaced took.
     "J4":  (184.0, 100.0, 0),
     "J5":  (184.0, 114.0, 0),
-    "J6":  (184.0, 138.0, 0),
 
     # Relay header and its pull-down, below the module with the 5 V inlet.
     # R2 sits next to J3 on purpose: the 10k is the boot-time safety and a
@@ -120,7 +118,7 @@ PLACEMENT = {
     "C2":  (158.0, 128.0, 0),
 }
 
-HIDE_REF = {"J4", "J5", "J6"}   # see the LABELS note
+HIDE_REF = {"J4", "J5"}   # see the LABELS note
 
 MOUNTING_HOLES = [(104.0, 84.0), (196.0, 84.0), (104.0, 148.0), (196.0, 148.0)]
 
@@ -138,7 +136,7 @@ SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
 # wire into it has to go - and of the two, "J4 CLOSED" on the board beats "J4"
 # on the board and "closed limit" only in the README.
 LABELS = [(188.0,  96.0, "J4 CLOSED", 1.0), (188.0, 110.5, "J5 OPEN", 1.0),
-          (188.0, 130.0, "J6 5V IN",  1.0), (174.0, 127.0, "RELAY",   1.0),
+          (174.0, 127.0, "RELAY", 1.0),
           # 0.8 mm is the board's minimum silk text height, not a free choice.
           (131.0,  84.0, "ANTENNA - NO POUR", 0.8),
           (X0 + 26.0, Y0 + H - 2.5, "GARAGE DOOR CONTROLLER", 1.0)]
@@ -154,9 +152,8 @@ ROUTES = [
     # bottom to the 5 V inlet, with a branch up to the relay header. Nothing
     # else lives below y=140, so this is the one run with room to be wide.
     ("+5V", POWER_W, "F", [(118.0, 121.56), (118.0, 124.5), (112.0, 124.5),
-                           (112.0, 144.0), (178.0, 144.0), (178.0, 138.0),
-                           (184.0, 138.0)]),
-    ("+5V", POWER_W, "F", [(166.0, 144.0), (166.0, 134.0), (170.0, 134.0)]),
+                           (112.0, 144.0), (166.0, 144.0), (166.0, 134.0),
+                           (170.0, 134.0)]),
 
     # +3V3. Up from J2 pin 15 to the two 1k pull-ups - this is the vertical at
     # x=152 that the whole placement is arranged around - then back down to the
