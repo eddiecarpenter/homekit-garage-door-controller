@@ -246,15 +246,17 @@ is present:
 | LED series resistor (stage 1) | Resistor 330 Ohm x10 |
 | `C1` 100 uF | Electrolytic 100 uF 50 V x5 |
 | `C2` 10 uF | Electrolytic 10 uF 50 V x5 |
-| `C3`, `C4`, `C5` 100 nF | "104" ceramic x10 |
+| `C3`, `C4` 100 nF (and `C5` on the breadboard) | "104" ceramic x10 |
 | `SW1` | Button x10 |
 | Stage-1 LED | Red LED x10 |
 | `Q1` if going discrete | PN2222 x5 |
 | `D1` if going discrete | Diode x5 |
 
 **The "104pF Ceramic Capacitor" label is wrong.** `104` is a marking code: 10 x
-10^4 pF = **100 nF**. Those orange discs are `C3`, `C4` and `C5`. The 22 pF
-parts genuinely are 22 pF and are not used here.
+10^4 pF = **100 nF**. Those orange discs are `C3` and `C4` on the PCB, plus
+`C5` if you are building the breadboard — the PCB leaves `C5` off, because
+HomeSpan's three-second button hold already debounces it. The 22 pF parts
+genuinely are 22 pF and are not used here.
 
 The PN2222 transistors and diodes mean the discrete relay drive can be built
 without another order, so the module and the discrete version can be compared

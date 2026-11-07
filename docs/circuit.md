@@ -148,24 +148,28 @@ termination section in [hardware.md](hardware.md).
 ```
    GPIO 23 ──────┬──────○    ○──── GND
                  │      momentary
-              [C5 100 nF]
+              [C5 100 nF]          breadboard only - not on the PCB
                  │
                 GND
 ```
 
 Internal pull-up, active low. HomeSpan uses this for pairing and factory reset
-and does its own debouncing: the control button calls `triggered(3000, 10000)`,
-so a press has to be held for three seconds before anything registers, and each
-contact bounce restarts that timer. Bounce of a few milliseconds against a
-3000 ms threshold is not a real problem.
+and does its own debouncing: the control button is polled as
+`triggered(3000, 10000)`, and `PushButton` only records a press once the pin
+has read pressed continuously past that first threshold, with every bounce
+restarting the timer. A press has to be held for three seconds before anything
+registers, so bounce of a few milliseconds is not a problem a capacitor needs
+to solve.
 
-So C5 is genuinely optional, and it is on the PCB anyway — fitted as a
-footprint, left out of the build. The analysis says you do not need it; the
-fact that you cannot add one to a finished board says fit the pads. Populate it
-only if the button ever misbehaves. It needs no series resistor, unlike C3 and
-C4: those limit the discharge into switches that work hundreds of times a year
-on a rail in a damp garage, where C5 holds 0.54 uJ and discharges into a tact
-switch pressed during setup.
+**C5 is on the breadboard and not on the PCB**, and that is deliberate rather
+than an oversight. It was wired on the breadboard before the HomeSpan timings
+were read, it does no harm there, and the bench test of 2026-11-05 ran with it
+fitted. The PCB leaves it off. If you are comparing the two and wondering what
+happened to it, this is the whole answer.
+
+C3 and C4 stay on both, and that is not an inconsistency: they sit on wires
+running the length of the garage to switches on the rail, so they filter
+picked-up noise rather than contact bounce.
 
 ## Status LED
 
@@ -174,7 +178,16 @@ to indicate Wi-Fi and pairing state.
 
 ## Netlist
 
-The authoritative connection record.
+**Superseded. This is the original discrete design and it is kept as a record
+of it, not as a description of what gets built.** It still shows `Q1`, `R1`,
+`D1` and `K1`, which moved onto the CW-025 module; reed switches, which became
+KW12-3 microswitches; and `C5`, which the PCB leaves off. Three design changes
+behind.
+
+The authoritative connection record is now generated and machine-verified:
+`hardware/circuit.py` is the source, `hardware/garage-controller.net` is the
+netlist extracted back out of the schematic, and `gen_kicad.py` fails if they
+disagree. Read those.
 
 | From | To | Notes |
 |---|---|---|

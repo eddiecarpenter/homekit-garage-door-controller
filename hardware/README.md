@@ -97,14 +97,22 @@ active-high guarantee, no soldering — and `circuit.py` now matches that.
 |---|---|
 | `Q1` 2N3904, `R1` base drive, `D1` flyback, `K1` relay | All on the module now |
 | `J3` as an opener terminal block | The opener cable lands on the module's own screw terminals |
+| `C5` button debounce | Does nothing HomeSpan is not already doing — see below |
 
-`C5` was on this list and came off it again. The reasoning for dropping it
-holds up — HomeSpan's control button calls `triggered(3000, 10000)`, so a
-press has to be held for three seconds before anything registers and each
-bounce restarts that timer — but the asymmetry does not. A capacitor left off
-a fabricated board needs a bodge; one fitted and left unpopulated costs two
-pads and nothing at the fab. It is on the board, optional to populate, and the
-build list leaves it out.
+`C5` is the one component the breadboard has and this board does not, so it is
+worth being precise about rather than leaving as a line in a table.
+
+HomeSpan's control button is polled as `triggered(3000, 10000)`, and
+`PushButton` only records a press once the pin has read pressed continuously
+past that first threshold, with every bounce restarting the timer. A press has
+to be held for **three seconds** before anything registers. Contact bounce of a
+few milliseconds against a 3000 ms threshold is not a problem a capacitor needs
+to solve. Verified by reading `Utils.cpp` and `Settings.h` in the installed
+library, not assumed from the documentation.
+
+`C3` and `C4` stay, and that is not an inconsistency. Those sit on wires that
+run the length of the garage to switches on the rail, so they filter picked-up
+noise; the button is a 10 mm track to a part on the same board.
 
 `J3` is now a 3-pin header carrying `DC+`, `DC-` and `IN` out to the module.
 `R2`, the 10 k, survives: it holds `IN` low through the boot window instead of
