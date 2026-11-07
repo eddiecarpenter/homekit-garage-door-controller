@@ -936,6 +936,164 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector_Generic:Conn_01x02"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x02"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x02_1_1"
+				(rectangle
+					(start -1.27 1.27)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Switch:SW_Push"
 			(pin_numbers
 				(hide yes)
@@ -2082,8 +2240,8 @@
 		(uuid "a9088526-5cca-5817-86e9-2130d4ff2bc0")
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x03")
-		(at 279.4 53.34 0)
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 279.4 52.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2091,7 +2249,7 @@
 		(dnp no)
 		(uuid "945a8248-f54e-5541-bc41-735606237e8c")
 		(property "Reference" "J4"
-			(at 292.1 50.8 0)
+			(at 292.1 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2099,15 +2257,15 @@
 			)
 		)
 		(property "Value" "Switch closed"
-			(at 292.1 55.88 0)
+			(at 292.1 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-			(at 292.1 58.42 0)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 292.1 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2116,7 +2274,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 292.1 60.96 0)
+			(at 292.1 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2125,7 +2283,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 292.1 63.5 0)
+			(at 292.1 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2144,8 +2302,8 @@
 	)
 	(wire
 		(pts
-			(xy 274.32 50.8)
-			(xy 271.78 50.8)
+			(xy 274.32 52.07)
+			(xy 271.78 52.07)
 		)
 		(stroke
 			(width 0)
@@ -2154,7 +2312,7 @@
 		(uuid "f74819ec-b8d6-590a-abdb-504f0cc27c26")
 	)
 	(label "SW_CLOSED"
-		(at 271.78 50.8 180)
+		(at 271.78 52.07 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2165,8 +2323,8 @@
 	)
 	(wire
 		(pts
-			(xy 274.32 53.34)
-			(xy 271.78 53.34)
+			(xy 274.32 54.61)
+			(xy 271.78 54.61)
 		)
 		(stroke
 			(width 0)
@@ -2175,7 +2333,7 @@
 		(uuid "3036f727-5ffd-54b6-bc30-18ad93b80e48")
 	)
 	(label "GND"
-		(at 271.78 53.34 180)
+		(at 271.78 54.61 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2184,30 +2342,9 @@
 		)
 		(uuid "e79cf792-4b37-597c-9e53-6e7e5dcbd8da")
 	)
-	(wire
-		(pts
-			(xy 274.32 55.88)
-			(xy 271.78 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d5a7ccba-4050-564d-a6fd-6b965d692021")
-	)
-	(label "GND"
-		(at 271.78 55.88 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4881a56f-893f-5b55-bebd-3bead4852470")
-	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x03")
-		(at 355.6 53.34 0)
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 355.6 52.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2215,7 +2352,7 @@
 		(dnp no)
 		(uuid "8fe6a2d4-52cd-5243-83bd-9c6d6cc20eda")
 		(property "Reference" "J5"
-			(at 368.3 50.8 0)
+			(at 368.3 49.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2223,15 +2360,15 @@
 			)
 		)
 		(property "Value" "Switch open"
-			(at 368.3 55.88 0)
+			(at 368.3 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
-			(at 368.3 58.42 0)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 368.3 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2240,7 +2377,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 368.3 60.96 0)
+			(at 368.3 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2249,7 +2386,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 368.3 63.5 0)
+			(at 368.3 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2268,8 +2405,8 @@
 	)
 	(wire
 		(pts
-			(xy 350.52 50.8)
-			(xy 347.98 50.8)
+			(xy 350.52 52.07)
+			(xy 347.98 52.07)
 		)
 		(stroke
 			(width 0)
@@ -2278,7 +2415,7 @@
 		(uuid "ab1899db-92c9-55ad-ac4a-833ca94006ac")
 	)
 	(label "SW_OPEN"
-		(at 347.98 50.8 180)
+		(at 347.98 52.07 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2289,8 +2426,8 @@
 	)
 	(wire
 		(pts
-			(xy 350.52 53.34)
-			(xy 347.98 53.34)
+			(xy 350.52 54.61)
+			(xy 347.98 54.61)
 		)
 		(stroke
 			(width 0)
@@ -2299,7 +2436,7 @@
 		(uuid "5da57293-494f-594f-8b5b-d4e64db48768")
 	)
 	(label "GND"
-		(at 347.98 53.34 180)
+		(at 347.98 54.61 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2307,27 +2444,6 @@
 			(justify left bottom)
 		)
 		(uuid "bfb9203b-0066-54eb-a941-0979fdbf00ba")
-	)
-	(wire
-		(pts
-			(xy 350.52 55.88)
-			(xy 347.98 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "61653e13-b39c-5f7c-9094-e48e7a35c26a")
-	)
-	(label "GND"
-		(at 347.98 55.88 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a2761590-c006-59a1-b57f-f2b0a15b12bb")
 	)
 	(symbol
 		(lib_id "Switch:SW_Push")

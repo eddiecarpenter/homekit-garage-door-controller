@@ -68,9 +68,17 @@ KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 NS = uuid.UUID("6f1b3c22-7a4e-4f1d-9c3a-2b8d5e0a7f10")
 SHEET_UUID = str(uuid.uuid5(NS, "sheet"))
 
-# Board rectangle. Deliberately roomy: fab cost is dominated by the order, not
-# the area, and space makes the terminal blocks and the enclosure easier.
-X0, Y0, W, H = 100.0, 80.0, 100.0, 72.0
+# Board rectangle. Sized to the content rather than chosen: the copper spans
+# 73 x 61 mm and the silk a little more, so this is that plus margins and the
+# mounting holes. It does not save money - JLCPCB's price is flat to 100 x 100
+# - it buys enclosure choice.
+#
+# Both dimensions are floored by the same thing, which is worth knowing before
+# trying to go smaller: the dev board is 25.4 mm between pin rows and 35.6 mm
+# of pin length, and the two limit-switch headers have to sit outboard of the
+# resistor chains that feed them. Width is the module plus those chains; height
+# is the module plus the relay and power cluster below it.
+X0, Y0, W, H = 108.0, 80.0, 83.0, 68.0
 
 # J1 pad 1 is the antenna end of the module, so the module runs down the board
 # from here and its antenna overhangs the top edge.
@@ -100,27 +108,34 @@ PLACEMENT = {
     "R4":  (168.0, 114.0, 0),
     "C4":  (164.0, 120.0, 0),
 
-    # Field wiring along the right edge, so it leaves the board the short way
-    # and never crosses it. Both are 3-pin headers like J3, running downward
-    # from pad 1, so they take 5.08 mm of height each instead of the 15 mm
-    # width the screw terminals they replaced took.
+    # Every field connector in one column on the right edge, on a 14 mm
+    # rhythm, so all wiring leaves the board the short way and nothing has to
+    # cross it. Three identical 3-pin headers, each 5.08 mm of height.
     "J4":  (184.0, 100.0, 0),
     "J5":  (184.0, 114.0, 0),
 
-    # Relay header and its pull-down, below the module with the 5 V inlet.
-    # R2 sits next to J3 on purpose: the 10k is the boot-time safety and a
-    # short RELAY_IN run is a hard-to-disturb RELAY_IN run.
+    # Rotated, not rewired. J3's pin order is the CW-025's own flying lead
+    # (1 DC+, 2 DC-, 3 IN) and is not ours to choose - swapping the nets would
+    # make a straight-through cable put a GPIO onto the module's supply rail.
+    # Turning the header 180 deg puts pad 1 at the bottom, nearest the +5V run
+    # along the board edge, and pad 3 at the top where RELAY_IN already
+    # arrives. Same connector, same cable, both routes now straight in.
+    "J3":  (184.0, 133.08, 180),
+
+    # The relay pull-down. The 10k is the boot-time safety, so it stays on the
+    # RELAY_IN run rather than being pushed somewhere convenient.
     "R2":  (150.0, 134.0, 0),
-    "J3":  (170.0, 134.0, 0),
 
     # 3V3 decoupling, as close to J2 pin 15 as the terminal row allows.
     "C1":  (150.0, 128.0, 0),
     "C2":  (158.0, 128.0, 0),
 }
 
-HIDE_REF = {"J4", "J5"}   # see the LABELS note
+HIDE_REF = {"J3", "J4", "J5"}   # see the LABELS note
 
-MOUNTING_HOLES = [(104.0, 84.0), (196.0, 84.0), (104.0, 148.0), (196.0, 148.0)]
+# 4 mm in from each corner. The top-left one lands on the edge of the antenna
+# rule area, so put nylon hardware through that one - see README.
+MOUNTING_HOLES = [(112.0, 84.0), (187.0, 84.0), (112.0, 144.0), (187.0, 144.0)]
 
 # Ground pour and tracks stay out of this rectangle: the WROOM's printed
 # antenna sits here and copper under it detunes the radio. A garage is a
@@ -135,11 +150,11 @@ SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
 # above each block, which is exactly where the label that tells you what to
 # wire into it has to go - and of the two, "J4 CLOSED" on the board beats "J4"
 # on the board and "closed limit" only in the README.
-LABELS = [(188.0,  96.0, "J4 CLOSED", 1.0), (188.0, 110.5, "J5 OPEN", 1.0),
-          (174.0, 127.0, "RELAY", 1.0),
+LABELS = [(184.0,  96.0, "J4 CLOSED", 1.0), (184.0, 110.5, "J5 OPEN", 1.0),
+          (184.0, 124.5, "J3 RELAY", 1.0),
           # 0.8 mm is the board's minimum silk text height, not a free choice.
           (131.0,  84.0, "ANTENNA - NO POUR", 0.8),
-          (X0 + 26.0, Y0 + H - 2.5, "GARAGE DOOR CONTROLLER", 1.0)]
+          (140.0, 145.0, "GARAGE DOOR CONTROLLER", 1.0)]
 
 SIGNAL_W, POWER_W = 0.3, 0.5
 VIA_DIA, VIA_DRILL = 0.8, 0.4
@@ -151,9 +166,8 @@ ROUTES = [
     # +5V. J1 pin 15 out to the left margin, down the west edge and along the
     # bottom to the 5 V inlet, with a branch up to the relay header. Nothing
     # else lives below y=140, so this is the one run with room to be wide.
-    ("+5V", POWER_W, "F", [(118.0, 121.56), (118.0, 124.5), (112.0, 124.5),
-                           (112.0, 144.0), (166.0, 144.0), (166.0, 134.0),
-                           (170.0, 134.0)]),
+    ("+5V", POWER_W, "F", [(118.0, 121.56), (118.0, 141.0), (184.0, 141.0),
+                           (184.0, 133.08)]),
 
     # +3V3. Up from J2 pin 15 to the two 1k pull-ups - this is the vertical at
     # x=152 that the whole placement is arranged around - then back down to the
@@ -195,8 +209,8 @@ ROUTES = [
                                  (140.0, 107.59), (140.0, 130.0),
                                  (150.0, 130.0)]),
     ("RELAY_IN", SIGNAL_W, "F", [(150.0, 130.0), (150.0, 134.0)]),
-    ("RELAY_IN", SIGNAL_W, "F", [(150.0, 130.0), (174.0, 130.0),
-                                 (174.0, 139.08), (170.0, 139.08)]),
+    ("RELAY_IN", SIGNAL_W, "F", [(150.0, 130.0), (180.0, 130.0),
+                                 (180.0, 128.0), (184.0, 128.0)]),
 
     # Button. J2 pin 1 straight across to the switch.
     ("BTN", SIGNAL_W, "F", [(143.4, 86.0), (145.0, 84.0), (154.0, 84.0),

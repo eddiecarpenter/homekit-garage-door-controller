@@ -311,18 +311,38 @@ per connector saying both things is still better than two.
 
 ### Field connectors
 
-| | Part | Carries |
-|---|---|---|
-| `J3` | 3-pin header, 2.54 mm | Relay module flying lead: `DC+`, `DC-`, `IN` |
-| `J4` | 3-pin header, 2.54 mm | Closed limit: signal, GND return, shield drain |
-| `J5` | 3-pin header, 2.54 mm | Open limit: signal, GND return, shield drain |
+All three sit in one column on the right edge, on a 14 mm rhythm, so every
+field wire leaves the board the short way and none of them crosses it.
 
-`J4` and `J5` were 3-way screw terminals and are headers now, which is worth
-flagging rather than burying. A 2.54 mm header with a crimped housing has no
-strain relief and backs out under vibration, and these two cables run the
-length of the garage to switches on a moving rail — which is exactly the
-service a screw terminal is better at. `J3` is a different case: a short
-flying lead to a module sitting beside the board.
+| | Part | Pin 1 | Pin 2 | Pin 3 |
+|---|---|---|---|---|
+| `J4` y=100 | 2-pin header | closed limit signal | GND |  |
+| `J5` y=114 | 2-pin header | open limit signal | GND |  |
+| `J3` y=128 | 3-pin header | `DC+` **(bottom)** | `DC-` | `IN` **(top)** |
+
+`J3` is mounted upside down relative to the other two, and that is deliberate.
+Its pin order is the CW-025's own flying lead and is not ours to choose —
+swapping the net assignment would make a straight-through cable put a GPIO onto
+the module's supply rail. Rotating the footprint 180° instead puts pin 1
+nearest the `+5V` run along the bottom edge and pin 3 where `RELAY_IN` already
+arrives, so both routes go straight in with the electrical mapping untouched.
+**Pin 1 is the bottom pin on `J3` and the top pin on `J4` and `J5`.** The
+silkscreen label sits above each connector; count from the end nearest it for
+`J4` and `J5`, and from the far end for `J3`.
+
+`J4` and `J5` dropped their third pin, which was a dedicated shield drain. The
+drain now shares the GND pin with the switch return. That is a real
+simplification rather than a free one — shield current and return current share
+a conductor — and it does not matter here: the shield is keeping opener motor
+noise off a switch contact carrying 3 mA, with `C3`/`C4` already across the
+inputs. Ground the drain at this end only; both ends makes a loop.
+
+These were 3-way screw terminals before they were headers, and that trade is
+worth flagging rather than burying. A 2.54 mm header with a crimped housing has
+no strain relief and backs out under vibration, and the two limit-switch cables
+run the length of the garage to switches on a moving rail — exactly the service
+a screw terminal is better at. Strain-relieve all of it at the enclosure wall
+so a connector is never what takes the pull.
 
 If the limit-switch connections ever work loose, this is the first place to
 look, and swapping those two footprints back is a one-line change in
@@ -375,22 +395,36 @@ side. That was measured by bisecting with DRC, not by arithmetic: clean at
 
 ## Board size and fab
 
-100 x 72 mm, two layers, FR-4 1.6 mm. The outline is exactly 100.000 x
-72.000 mm — fabs cut to the Edge.Cuts centreline.
+83 x 68 mm, two layers, FR-4 1.6 mm. The outline is exactly 83.000 x
+68.000 mm — fabs cut to the Edge.Cuts centreline.
+
+It was 100 x 72 and was shrunk to the content: the copper spans 73 x 61 mm, and
+the old edges were set by silk and by a `+5V` detour down the left margin, none
+of which had to be where it was. Both remaining dimensions are floored by the
+same thing, which is worth knowing before trying to go smaller — the dev board
+is 25.4 mm between pin rows and 35.6 mm of pin length, so width is the module
+plus the resistor chains beside it, and height is the module plus the relay and
+power cluster below it.
 
 `gen_pcb.py` writes `gerbers/` and `garage-controller-gerbers.zip` once DRC is
 clean, and never before: a stale zip next to a fixed board is a trap worth not
-setting. 65 plated holes including the two vias, 4 unplated 3.2 mm mounting
+setting. 61 plated holes including the two vias, 4 unplated 3.2 mm mounting
 holes, kept in separate drill files so the mounting holes cannot come back
 plated.
 
-Quoted at JLCPCB on 2026-11-07, 5 pieces delivered to New Zealand:
+Quoted at JLCPCB on 2026-11-07, 5 pieces delivered to New Zealand, and
+re-quoted at the smaller size the same day:
 
 | | USD |
 |---|---|
 | 5 boards, 2-day build | 4.00 |
-| DHL Express, 2-4 business days, 0.24 kg | 21.38 |
+| DHL Express, 2-4 business days, 0.22 kg | 21.38 |
 | **Total** | **25.38** |
+
+**The shrink saved nothing.** The 5-piece special offer is flat up to
+100 x 100 mm and the shipping tier did not move — only the parcel weight
+changed, 0.24 kg to 0.22 kg. Identical total at both sizes, checked rather
+than assumed. What the smaller board buys is enclosure choice.
 
 Roughly NZ$42-45; treat that as soft, because the rate sources disagreed. Their
 JLCONE desktop app quotes $2.00 for the same boards. 15% GST on imports under

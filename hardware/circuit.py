@@ -50,12 +50,12 @@ COMPONENTS = {
     "J3":  ("Connector_Generic:Conn_01x03", "Relay module",
             "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
             "CW-025 flying lead: 1 DC+, 2 DC-, 3 IN"),
-    "J4":  ("Connector_Generic:Conn_01x03", "Switch closed",
-            "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
-            "Closed limit: 1 signal, 2 GND return, 3 shield drain"),
-    "J5":  ("Connector_Generic:Conn_01x03", "Switch open",
-            "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
-            "Open limit: 1 signal, 2 GND return, 3 shield drain"),
+    "J4":  ("Connector_Generic:Conn_01x02", "Switch closed",
+            "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+            "Closed limit: 1 signal, 2 GND - switch return and shield drain share it"),
+    "J5":  ("Connector_Generic:Conn_01x02", "Switch open",
+            "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+            "Open limit: 1 signal, 2 GND - switch return and shield drain share it"),
     "SW1": ("Switch:SW_Push", "Control", "Button_Switch_THT:SW_PUSH_6mm", "HomeSpan pairing / reset"),
     "R2":  ("Device:R", "10k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", "Relay IN pull-down - SAFETY"),
     "R3":  ("Device:R", "100R", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", "Closed switch series, and C3 discharge limit"),
@@ -68,6 +68,14 @@ COMPONENTS = {
     "C4":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Open switch filter"),
 }
 
+# The sensor cable is 2-core shielded. The drain lands on the same GND pin as
+# the switch return rather than getting a pin of its own, which is a real
+# simplification rather than a free one: shield current and return current now
+# share a conductor. It does not matter here. The shield is keeping opener
+# motor noise off a switch contact carrying 3 mA, not off a low-level analogue
+# signal, and C3/C4 are already across the inputs. Ground the drain at this end
+# only, as before - both ends makes a loop.
+#
 # Each sense channel is 3V3 -> R5 1k -> pin -> R3 100R -> switch -> GND, with
 # C3 across the pin to ground. The 1k puts about 3 mA through the contacts,
 # enough to break the sulphide film on a silver microswitch; the 100R both
@@ -78,7 +86,7 @@ NETS = {
     "+3V3":         [("J2", "15"), ("C1", "1"), ("C2", "1"), ("R5", "1"), ("R6", "1")],
     "GND":          [("J1", "14"), ("J2", "14"), ("J3", "2"), ("R2", "2"),
                      ("C1", "2"), ("C2", "2"), ("C3", "2"), ("C4", "2"),
-                     ("SW1", "2"), ("J4", "2"), ("J4", "3"), ("J5", "2"), ("J5", "3")],
+                     ("SW1", "2"), ("J4", "2"), ("J5", "2")],
     "RELAY_IN":     [("J1", "9"),  ("R2", "1"), ("J3", "3")],
     "SENSE_CLOSED": [("J1", "6"),  ("R3", "1"), ("C3", "1"), ("R5", "2")],
     "SW_CLOSED":    [("R3", "2"),  ("J4", "1")],

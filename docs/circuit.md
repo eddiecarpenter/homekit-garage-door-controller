@@ -140,7 +140,9 @@ read HIGH, which means "not at this limit" — so a broken closed-sensor reports
 the door as *not closed*. The system errs toward telling you the garage might be
 open, never toward falsely telling you it is shut.
 
-The cable shield's drain wire lands on GND **at this end only**. See the shield
+The cable shield's drain wire lands on GND **at this end only** — on the PCB it
+shares `J4`/`J5` pin 2 with the switch return rather than getting a pin of its
+own. See the shield
 termination section in [hardware.md](hardware.md).
 
 ## Control button
