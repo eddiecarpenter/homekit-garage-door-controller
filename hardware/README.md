@@ -97,7 +97,14 @@ active-high guarantee, no soldering — and `circuit.py` now matches that.
 |---|---|
 | `Q1` 2N3904, `R1` base drive, `D1` flyback, `K1` relay | All on the module now |
 | `J3` as an opener terminal block | The opener cable lands on the module's own screw terminals |
-| `C5` button debounce | HomeSpan debounces the control pin in firmware |
+
+`C5` was on this list and came off it again. The reasoning for dropping it
+holds up — HomeSpan's control button calls `triggered(3000, 10000)`, so a
+press has to be held for three seconds before anything registers and each
+bounce restarts that timer — but the asymmetry does not. A capacitor left off
+a fabricated board needs a bodge; one fitted and left unpopulated costs two
+pads and nothing at the fab. It is on the board, optional to populate, and the
+build list leaves it out.
 
 `J3` is now a 3-pin header carrying `DC+`, `DC-` and `IN` out to the module.
 `R2`, the 10 k, survives: it holds `IN` low through the boot window instead of

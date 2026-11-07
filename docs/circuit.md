@@ -154,7 +154,18 @@ termination section in [hardware.md](hardware.md).
 ```
 
 Internal pull-up, active low. HomeSpan uses this for pairing and factory reset
-and does its own debouncing; C5 is optional belt-and-braces.
+and does its own debouncing: the control button calls `triggered(3000, 10000)`,
+so a press has to be held for three seconds before anything registers, and each
+contact bounce restarts that timer. Bounce of a few milliseconds against a
+3000 ms threshold is not a real problem.
+
+So C5 is genuinely optional, and it is on the PCB anyway — fitted as a
+footprint, left out of the build. The analysis says you do not need it; the
+fact that you cannot add one to a finished board says fit the pads. Populate it
+only if the button ever misbehaves. It needs no series resistor, unlike C3 and
+C4: those limit the discharge into switches that work hundreds of times a year
+on a rail in a damp garage, where C5 holds 0.54 uJ and discharges into a tact
+switch pressed during setup.
 
 ## Status LED
 

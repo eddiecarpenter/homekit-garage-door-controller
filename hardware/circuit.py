@@ -13,8 +13,21 @@ module's IN low through the boot window instead of Q1's base. Same job: an
 undriven GPIO is high-impedance until firmware takes it over, and the relay
 must not fire on reset or brownout.
 
-C5, the button debounce capacitor, is gone too. HomeSpan debounces the control
-pin in firmware, so it was doing nothing a line of code was not already doing.
+C5, the button debounce capacitor, was dropped when the module arrived and is
+back - fitted as a footprint, optional to populate. Dropping it was defensible
+and the reasoning checks out: HomeSpan's control button calls
+triggered(3000, 10000), so a press has to be held for three seconds before
+anything registers, and each bounce restarts that timer. Contact bounce of a
+few milliseconds against a 3000 ms threshold is not a real problem.
+
+What changed is the asymmetry, not the analysis. A capacitor left off a
+fabricated board cannot be added without a bodge; one fitted and left
+unpopulated costs two pads and nothing at the fab. This board goes on a garage
+ceiling. Leave C5 out of the build, and fit it if the button ever misbehaves.
+
+It needs no series resistor, unlike C3 and C4. Those limit the discharge into
+a switch that works hundreds of times a year on a rail in a damp garage. C5
+holds 0.54 uJ and discharges into a tact switch pressed during setup.
 
 The superseded discrete drive, and the three KiCad pin-mapping traps it ran
 into, are kept in README.md. Read that before putting a relay back on this
@@ -52,6 +65,7 @@ COMPONENTS = {
     "C2":  ("Device:C", "10uF", "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm", "3V3 ceramic"),
     "C3":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Closed switch filter"),
     "C4":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Open switch filter"),
+    "C5":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Button debounce - OPTIONAL, see the note above"),
 }
 
 # Each sense channel is 3V3 -> R5 1k -> pin -> R3 100R -> switch -> GND, with
@@ -64,13 +78,14 @@ NETS = {
     "+3V3":         [("J2", "15"), ("C1", "1"), ("C2", "1"), ("R5", "1"), ("R6", "1")],
     "GND":          [("J1", "14"), ("J2", "14"), ("J3", "2"), ("J6", "2"), ("R2", "2"),
                      ("C1", "2"), ("C2", "2"), ("C3", "2"), ("C4", "2"),
-                     ("SW1", "2"), ("J4", "2"), ("J4", "3"), ("J5", "2"), ("J5", "3")],
+                     ("SW1", "2"), ("J4", "2"), ("J4", "3"), ("J5", "2"), ("J5", "3"),
+                     ("C5", "2")],
     "RELAY_IN":     [("J1", "9"),  ("R2", "1"), ("J3", "3")],
     "SENSE_CLOSED": [("J1", "6"),  ("R3", "1"), ("C3", "1"), ("R5", "2")],
     "SW_CLOSED":    [("R3", "2"),  ("J4", "1")],
     "SENSE_OPEN":   [("J1", "7"),  ("R4", "1"), ("C4", "1"), ("R6", "2")],
     "SW_OPEN":      [("R4", "2"),  ("J5", "1")],
-    "BTN":          [("J2", "1"),  ("SW1", "1")],
+    "BTN":          [("J2", "1"),  ("SW1", "1"), ("C5", "1")],
 }
 
 # Every DevKit header position not used above, flagged no-connect so that ERC

@@ -86,8 +86,10 @@ PLACEMENT = {
     "J1":  (MOD_X, MOD_Y, 0),
     "J2":  (J2_X,  MOD_Y, 0),
 
-    # Control button, clear of the antenna keepout on the right.
+    # Control button, clear of the antenna keepout on the right, with its
+    # optional debounce cap beside it.
     "SW1": (154.0,  84.0, 0),
+    "C5":  (166.0,  86.0, 0),
 
     # Closed-limit channel, west to east in signal order:
     #   +3V3 -> R5 1k -> node -> R3 100R -> J4. C3 hangs off the node.
@@ -200,7 +202,7 @@ ROUTES = [
 
     # Button. J2 pin 1 straight across to the switch.
     ("BTN", SIGNAL_W, "F", [(143.4, 86.0), (145.0, 84.0), (154.0, 84.0),
-                            (160.5, 84.0)]),
+                            (160.5, 84.0), (166.0, 84.0), (166.0, 86.0)]),
 ]
 
 # Where SENSE_OPEN changes layer. Both sit well clear of the +3V3 vertical

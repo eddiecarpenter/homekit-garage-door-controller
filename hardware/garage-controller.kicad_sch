@@ -3620,6 +3620,109 @@
 		)
 		(uuid "65c49f60-cb68-530a-9812-45897ae0c950")
 	)
+	(symbol
+		(lib_id "Device:C")
+		(at 127 283.21 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "bd421282-8bf2-5739-9456-debbe745f172")
+		(property "Reference" "C5"
+			(at 139.7 280.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 139.7 285.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+			(at 139.7 288.29 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 290.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 139.7 293.37 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(instances
+			(project "garage-controller"
+				(path "/bde677bf-b27d-5a20-b0b6-523d4d0936a4"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 127 279.4)
+			(xy 127 276.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0f0be6d-8e64-57ea-8f46-4137fce977c8")
+	)
+	(label "BTN"
+		(at 127 276.86 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1d01e4c7-eac2-5dee-99c3-b2bfd487a15b")
+	)
+	(wire
+		(pts
+			(xy 127 287.02)
+			(xy 127 289.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cdd0fc12-9cd0-5d57-90f3-f832195b4f47")
+	)
+	(label "GND"
+		(at 127 289.56 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a1ad68cb-7c90-51d6-a3dc-eab961b7f789")
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")
