@@ -1,0 +1,494 @@
+"""Generate the PCB from the same circuit data as the schematic, then verify it.
+
+    /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/\
+Versions/3.9/bin/python3 hardware/gen_pcb.py
+
+This needs KiCad's own bundled Python, because it imports `pcbnew`. The system
+python3 that runs gen_kicad.py cannot see that module.
+
+What this does and does not do:
+
+  Does      every footprint placed, every pad assigned its net, board outline,
+            mounting holes, silkscreen labels, a ground plane on B.Cu, a
+            keepout over the antenna, and every net routed.
+  Does not  autoroute. The tracks below are hand-chosen waypoints. DRC is the
+            oracle: zero violations and zero unconnected items, checked on the
+            reloaded file, is the whole claim this script makes.
+
+The placement changed when routing was attempted, and the reason is worth
+keeping because it is not obvious from looking at either version. The first
+arrangement put all five resistors in one column at x=154, ordered R5 R3 R6 R4
+R2 - tidy to look at, and unroutable on two layers. R5 and R6 are the two 1k
+pull-ups and both need +3V3; R3 and R4 are the series resistors and both need a
+sense net from J1. Interleaving them means the +3V3 link between R5 and R6 has
+to cross the sense rows, and a vertical +3V3 spine then walls J1 off from
+everything east of it. Every J1 signal collided with it.
+
+So the two sense channels are now two horizontal rows, y=100 and y=114, each
+laid out in signal order west to east: +3V3, the 1k, the node, the 100R, the
+terminal block. +3V3 feeds both rows with one short vertical at x=152 that
+crosses nothing, and each sense line comes in from J1 above or below it. One
+crossing survives - SENSE_OPEN has to get past that vertical - and it is the
+only via pair on the board.
+
+Two things are load-bearing and easy to get wrong, so both are checked:
+
+1. Footprint paths. KiCad links a board to its schematic by symbol UUID. Set
+   them wrong and `Update PCB from Schematic` treats all sixteen parts as new
+   and duplicates them. The UUIDs are derived the same way gen_kicad.py derives
+   them, from the same namespace.
+
+2. Duplicate pad numbers. `SW_PUSH_6mm` has pads numbered 1, 1, 2, 2 - a 6 mm
+   tact switch has four legs in two internally connected pairs. FindPadByNumber
+   returns one pad, so using it would leave half the switch unconnected, with
+   nothing to show for it until the button did not work. Every pad carrying a
+   number is assigned, and the verify pass reloads the saved file and confirms
+   it.
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+
+import pcbnew
+
+sys.path.insert(0, str(Path(__file__).parent))
+from circuit import COMPONENTS, NETS, DEVKIT_PINOUT, DEVKIT_ROW_SPACING_MM
+
+HERE = Path(__file__).parent
+PROJECT = "garage-controller"
+FP_ROOT = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints")
+KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+
+# Must match gen_kicad.py exactly, or the board will not link to the schematic.
+NS = uuid.UUID("6f1b3c22-7a4e-4f1d-9c3a-2b8d5e0a7f10")
+SHEET_UUID = str(uuid.uuid5(NS, "sheet"))
+
+# Board rectangle. Deliberately roomy: fab cost is dominated by the order, not
+# the area, and space makes the terminal blocks and the enclosure easier.
+X0, Y0, W, H = 100.0, 80.0, 100.0, 72.0
+
+# J1 pad 1 is the antenna end of the module, so the module runs down the board
+# from here and its antenna overhangs the top edge.
+MOD_X, MOD_Y = 118.0, 86.0
+J2_X = MOD_X + DEVKIT_ROW_SPACING_MM
+
+# ref: (x, y, rotation). Co-ordinates are the footprint origin, which for all
+# of these is pad 1. Laid out so that each net is a short run: see the note at
+# the top of this file for what the previous arrangement got wrong.
+PLACEMENT = {
+    # The module. J1 pad 1 is the antenna end, so the module runs down the
+    # board from here and the antenna overhangs the top edge.
+    "J1":  (MOD_X, MOD_Y, 0),
+    "J2":  (J2_X,  MOD_Y, 0),
+
+    # Control button, clear of the antenna keepout on the right.
+    "SW1": (154.0,  84.0, 0),
+
+    # Closed-limit channel, west to east in signal order:
+    #   +3V3 -> R5 1k -> node -> R3 100R -> J4. C3 hangs off the node.
+    "R5":  (152.0, 100.0, 0),
+    "R3":  (168.0, 100.0, 0),
+    "C3":  (164.0, 106.0, 0),
+
+    # Open-limit channel, identical 14 mm lower.
+    "R6":  (152.0, 114.0, 0),
+    "R4":  (168.0, 114.0, 0),
+    "C4":  (164.0, 120.0, 0),
+
+    # Screw terminals along the right edge, so field wiring leaves the board
+    # the short way and never crosses it.
+    "J4":  (184.0, 100.0, 0),
+    "J5":  (184.0, 114.0, 0),
+    "J6":  (184.0, 138.0, 0),
+
+    # Relay header and its pull-down, below the module with the 5 V inlet.
+    # R2 sits next to J3 on purpose: the 10k is the boot-time safety and a
+    # short RELAY_IN run is a hard-to-disturb RELAY_IN run.
+    "R2":  (150.0, 134.0, 0),
+    "J3":  (170.0, 134.0, 0),
+
+    # 3V3 decoupling, as close to J2 pin 15 as the terminal row allows.
+    "C1":  (150.0, 128.0, 0),
+    "C2":  (158.0, 128.0, 0),
+}
+
+HIDE_REF = {"J4", "J5", "J6"}   # see the LABELS note
+
+MOUNTING_HOLES = [(104.0, 84.0), (196.0, 84.0), (104.0, 148.0), (196.0, 148.0)]
+
+# Ground pour and tracks stay out of this rectangle: the WROOM's printed
+# antenna sits here and copper under it detunes the radio. A garage is a
+# marginal Wi-Fi location already.
+KEEPOUT = (MOD_X - 6.0, Y0 + 0.5, J2_X + 6.0, 100.0)
+
+SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
+        "VIN/5V": "VIN", "GND": "GND", "3V3": "3V3"}
+
+# The three screw terminals carry their designator inside the functional label
+# instead of as a separate reference field. KiCad auto-places a reference just
+# above each block, which is exactly where the label that tells you what to
+# wire into it has to go - and of the two, "J4 CLOSED" on the board beats "J4"
+# on the board and "closed limit" only in the README.
+LABELS = [(188.0,  92.5, "J4 CLOSED", 1.0), (188.0, 107.0, "J5 OPEN", 1.0),
+          (188.0, 130.0, "J6 5V IN",  1.0), (174.0, 127.0, "RELAY",   1.0),
+          # 0.8 mm is the board's minimum silk text height, not a free choice.
+          (131.0,  84.0, "ANTENNA - NO POUR", 0.8),
+          (X0 + 26.0, Y0 + H - 2.5, "GARAGE DOOR CONTROLLER", 1.0)]
+
+SIGNAL_W, POWER_W = 0.3, 0.5
+VIA_DIA, VIA_DRILL = 0.8, 0.4
+
+# (net, width, layer, waypoints). Tracks join where they touch, so a net can be
+# several polylines and a branch is just a polyline starting on an existing one.
+# "B" is the ground-plane layer; the zone filler opens up around anything there.
+ROUTES = [
+    # +5V. J1 pin 15 out to the left margin, down the west edge and along the
+    # bottom to the 5 V inlet, with a branch up to the relay header. Nothing
+    # else lives below y=140, so this is the one run with room to be wide.
+    ("+5V", POWER_W, "F", [(118.0, 121.56), (112.0, 121.56), (112.0, 144.0),
+                           (178.0, 144.0), (178.0, 138.0), (184.0, 138.0)]),
+    ("+5V", POWER_W, "F", [(166.0, 144.0), (166.0, 131.0), (170.0, 131.0),
+                           (170.0, 134.0)]),
+
+    # +3V3. Up from J2 pin 15 to the two 1k pull-ups - this is the vertical at
+    # x=152 that the whole placement is arranged around - then back down to the
+    # decoupling pair.
+    ("+3V3", POWER_W, "F", [(143.4, 121.56), (148.0, 121.56), (148.0, 116.0),
+                            (152.0, 116.0), (152.0, 100.0)]),
+    ("+3V3", POWER_W, "F", [(148.0, 121.56), (148.0, 128.0), (150.0, 128.0)]),
+    ("+3V3", POWER_W, "F", [(150.0, 128.0), (150.0, 124.0), (158.0, 124.0),
+                            (158.0, 128.0)]),
+
+    # SENSE_CLOSED. Threads the J2 pad column between pins 5 and 6, runs east
+    # above the closed channel, and drops onto the node between R5 and R3.
+    ("SENSE_CLOSED", SIGNAL_W, "F", [(118.0, 98.7), (139.0, 98.7),
+                                     (141.0, 97.43), (164.0, 97.43),
+                                     (164.0, 100.0)]),
+    ("SENSE_CLOSED", SIGNAL_W, "F", [(162.16, 100.0), (168.0, 100.0)]),
+    ("SENSE_CLOSED", SIGNAL_W, "F", [(164.0, 100.0), (164.0, 106.0)]),
+
+    # SENSE_OPEN. The only net that cannot stay on one layer: it threads J2
+    # between pins 7 and 8, then has to cross the +3V3 vertical, so it dives to
+    # B.Cu for 6 mm and comes back up east of it.
+    ("SENSE_OPEN", SIGNAL_W, "F", [(118.0, 101.24), (139.0, 101.24),
+                                   (141.0, 102.51), (149.0, 102.51),
+                                   (149.0, 104.0)]),
+    ("SENSE_OPEN", SIGNAL_W, "B", [(149.0, 104.0), (155.0, 104.0)]),
+    ("SENSE_OPEN", SIGNAL_W, "F", [(155.0, 104.0), (155.0, 110.0),
+                                   (165.0, 110.0), (165.0, 114.0)]),
+    ("SENSE_OPEN", SIGNAL_W, "F", [(162.16, 114.0), (168.0, 114.0)]),
+    ("SENSE_OPEN", SIGNAL_W, "F", [(164.0, 114.0), (164.0, 120.0)]),
+
+    # The two switch legs: 100R out to its terminal block, 4 mm each.
+    ("SW_CLOSED", SIGNAL_W, "F", [(178.16, 100.0), (184.0, 100.0)]),
+    ("SW_OPEN",   SIGNAL_W, "F", [(178.16, 114.0), (184.0, 114.0)]),
+
+    # RELAY_IN. Threads J2 between pins 9 and 10, down the channel between the
+    # two header rows, under the module and east to R2 and the relay header.
+    ("RELAY_IN", SIGNAL_W, "F", [(118.0, 106.32), (139.0, 106.32),
+                                 (140.0, 107.59), (140.0, 130.0),
+                                 (150.0, 130.0)]),
+    ("RELAY_IN", SIGNAL_W, "F", [(150.0, 130.0), (150.0, 134.0)]),
+    ("RELAY_IN", SIGNAL_W, "F", [(150.0, 130.0), (174.0, 130.0),
+                                 (174.0, 139.08), (170.0, 139.08)]),
+
+    # Button. J2 pin 1 straight across to the switch.
+    ("BTN", SIGNAL_W, "F", [(143.4, 86.0), (148.0, 86.0), (150.0, 84.0),
+                            (154.0, 84.0), (160.5, 84.0)]),
+]
+
+# Where SENSE_OPEN changes layer. Both sit well clear of the +3V3 vertical
+# they are there to duck under.
+VIAS = [("SENSE_OPEN", 149.0, 104.0), ("SENSE_OPEN", 155.0, 104.0)]
+
+
+def mm(v):
+    return pcbnew.FromMM(v)
+
+
+def at(x, y):
+    return pcbnew.VECTOR2I(mm(x), mm(y))
+
+
+def load_footprint(fp_id):
+    lib, name = fp_id.split(":")
+    fp = pcbnew.FootprintLoad(str(FP_ROOT / f"{lib}.pretty"), name)
+    if fp is None:
+        raise SystemExit(f"footprint not found: {fp_id}")
+    return fp
+
+
+def add_text(board, x, y, text, size=1.0):
+    t = pcbnew.PCB_TEXT(board)
+    t.SetText(text)
+    t.SetLayer(pcbnew.F_SilkS)
+    t.SetPosition(at(x, y))
+    t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
+    t.SetTextThickness(mm(0.15))
+    board.Add(t)
+
+
+def add_outline(board):
+    x1, y1 = X0 + W, Y0 + H
+    for a, b in [((X0, Y0), (x1, Y0)), ((x1, Y0), (x1, y1)),
+                 ((x1, y1), (X0, y1)), ((X0, y1), (X0, Y0))]:
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(at(*a))
+        s.SetEnd(at(*b))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(mm(0.1))
+        board.Add(s)
+
+
+def add_zone(board, layer, points, net=None, rule_area=False):
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)          # GetLayerName() lies for zones; the saved file is right
+    if net is not None:
+        z.SetNet(net)
+    poly = z.Outline()
+    poly.NewOutline()
+    for x, y in points:
+        poly.Append(mm(x), mm(y))
+    if rule_area:
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowZoneFills(True)
+        # Everything else must be allowed. J1 and J2 pads 1-6 sit inside this
+        # rectangle by necessity, and BTN has to route out of J2 pin 1 - the
+        # harm is a ground pour under the antenna, not a pad or a thin track.
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowTracks(False)
+        z.SetDoNotAllowVias(False)
+        if hasattr(z, "SetDoNotAllowFootprints"):
+            z.SetDoNotAllowFootprints(False)
+    z.SetIsFilled(False)       # pour it after routing, not before
+    board.Add(z)
+    return z
+
+
+LAYERS = {"F": pcbnew.F_Cu, "B": pcbnew.B_Cu}
+
+
+def add_track(board, net, width, layer, a, b):
+    t = pcbnew.PCB_TRACK(board)
+    t.SetStart(at(*a))
+    t.SetEnd(at(*b))
+    t.SetWidth(mm(width))
+    t.SetLayer(LAYERS[layer])
+    t.SetNet(net)
+    board.Add(t)
+
+
+def add_via(board, net, x, y):
+    v = pcbnew.PCB_VIA(board)
+    v.SetPosition(at(x, y))
+    v.SetWidth(mm(VIA_DIA))
+    v.SetDrill(mm(VIA_DRILL))
+    v.SetViaType(pcbnew.VIATYPE_THROUGH)
+    v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+    v.SetNet(net)
+    board.Add(v)
+
+
+def route(board, nets):
+    """Lay every polyline in ROUTES down as segments, then the vias."""
+    segments = 0
+    for name, width, layer, pts in ROUTES:
+        for a, b in zip(pts, pts[1:]):
+            add_track(board, nets[name], width, layer, a, b)
+            segments += 1
+    for name, x, y in VIAS:
+        add_via(board, nets[name], x, y)
+    return segments
+
+
+def build():
+    board = pcbnew.CreateEmptyBoard()
+    nets = {}
+    for name in NETS:
+        n = pcbnew.NETINFO_ITEM(board, name)
+        board.Add(n)
+        nets[name] = n
+
+    want = {}
+    for net, nodes in NETS.items():
+        for ref, pin in nodes:
+            want[(ref, pin)] = net
+
+    for ref, (_lib_id, value, fp_id, _desc) in COMPONENTS.items():
+        if ref not in PLACEMENT:
+            raise SystemExit(f"{ref} has no placement")
+        x, y, rot = PLACEMENT[ref]
+        fp = load_footprint(fp_id)
+        fp.SetReference(ref)
+        fp.SetValue(value)
+        fp.SetPosition(at(x, y))
+        if rot:
+            fp.SetOrientationDegrees(rot)
+        if ref in HIDE_REF:
+            fp.Reference().SetVisible(False)
+        # Links this footprint to its schematic symbol. Without it, Update PCB
+        # from Schematic duplicates every part.
+        fp.SetPath(pcbnew.KIID_PATH(
+            f"/{SHEET_UUID}/{uuid.uuid5(NS, f'sym/{ref}')}"))
+        board.Add(fp)
+
+        for pad in fp.Pads():                   # every pad, not FindPadByNumber
+            num = pad.GetNumber()
+            if num and (ref, num) in want:
+                pad.SetNet(nets[want[(ref, num)]])
+
+    for i, (x, y) in enumerate(MOUNTING_HOLES, 1):
+        fp = load_footprint("MountingHole:MountingHole_3.2mm_M3")
+        fp.SetReference(f"H{i}")
+        fp.SetPosition(at(x, y))
+        fp.Reference().SetVisible(False)
+        fp.Value().SetVisible(False)
+        board.Add(fp)
+
+    add_outline(board)
+
+    # Pin names on silkscreen, read from the verified pinout so they cannot
+    # drift. Readable with the module unplugged, which is when you need them.
+    for (ref, pin), signal in DEVKIT_PINOUT.items():
+        if signal not in SILK:
+            continue
+        py = MOD_Y + (int(pin) - 1) * 2.54
+        px = MOD_X - 4.0 if ref == "J1" else J2_X + 4.0
+        add_text(board, px, py, SILK[signal], 0.8)
+
+    for x, y, text, size in LABELS:
+        add_text(board, x, y, text, size)
+
+    kx0, ky0, kx1, ky1 = KEEPOUT
+    inset = 0.5
+    bx0, by0 = X0 + inset, Y0 + inset
+    bx1, by1 = X0 + W - inset, Y0 + H - inset
+    # Board, minus a notch at the top where the antenna sits.
+    add_zone(board, pcbnew.B_Cu,
+             [(bx0, by0), (kx0, by0), (kx0, ky1), (kx1, ky1), (kx1, by0),
+              (bx1, by0), (bx1, by1), (bx0, by1)],
+             net=nets["GND"])
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        add_zone(board, layer,
+                 [(kx0, ky0), (kx1, ky0), (kx1, ky1), (kx0, ky1)],
+                 rule_area=True)
+
+    segments = route(board, nets)
+
+    # Fill last, so the pour flows around the tracks and vias that are now
+    # there. An unfilled zone leaves every GND pad unconnected, which is how
+    # this looked before routing: the zone existed but carried no copper.
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+
+    out = HERE / f"{PROJECT}.kicad_pcb"
+    pcbnew.SaveBoard(str(out), board)
+    return out, want, segments
+
+
+def verify(path, want):
+    """Reload the saved file and check it against the circuit, not memory."""
+    board = pcbnew.LoadBoard(str(path))
+    problems = []
+
+    actual, paths = {}, {}
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        paths[ref] = fp.GetPath().AsString()
+        for pad in fp.Pads():
+            num = pad.GetNumber()
+            if num:
+                actual.setdefault((ref, num), set()).add(pad.GetNetname())
+
+    for key, net in want.items():
+        got = actual.get(key)
+        if got is None:
+            problems.append(f"{key[0]}.{key[1]} is not on the board")
+        elif got != {net}:
+            problems.append(f"{key[0]}.{key[1]} should be {net}, board says {sorted(got)}")
+
+    for key, got in actual.items():
+        if key not in want and got != {""}:
+            problems.append(f"{key[0]}.{key[1]} is on {sorted(got)} but no net wants it")
+
+    for ref in COMPONENTS:
+        want_path = f"/{SHEET_UUID}/{uuid.uuid5(NS, f'sym/{ref}')}"
+        if paths.get(ref) != want_path:
+            problems.append(f"{ref} path is {paths.get(ref)!r}, schematic needs {want_path!r}")
+
+    missing = set(COMPONENTS) - {fp.GetReference() for fp in board.GetFootprints()}
+    if missing:
+        problems.append(f"missing footprints: {sorted(missing)}")
+
+    return problems
+
+
+def main():
+    out, want, segments = build()
+    print(f"generated: {len(COMPONENTS)} footprints, {len(NETS)} nets, "
+          f"{segments} track segments, {len(VIAS)} vias, "
+          f"{DEVKIT_ROW_SPACING_MM} mm row spacing")
+
+    problems = verify(out, want)
+    if problems:
+        print("VERIFICATION FAILED:\n  " + "\n  ".join(problems))
+        raise SystemExit(1)
+    print(f"verified: every pad on {out.name} carries the net circuit.py gives it, "
+          f"and all {len(COMPONENTS)} footprints link to their schematic symbol")
+
+    rpt = HERE / "drc.json"
+    subprocess.run([str(KICAD_CLI), "pcb", "drc", "--format", "json",
+                    "--severity-error", "--severity-warning",
+                    "-o", str(rpt), str(out)],
+                   capture_output=True, text=True)
+    report = json.loads(rpt.read_text())
+    rpt.unlink()
+
+    buckets = {k: report.get(k, []) for k in
+               ("violations", "unconnected_items", "schematic_parity")}
+    for kind, items in buckets.items():
+        print(f"DRC {kind}: {len(items)}")
+        for v in items[:12]:
+            where = v.get("items", [{}])[0].get("description", "")
+            print(f"  {v.get('type')}: {v.get('description')}  {where}")
+    if any(buckets.values()):
+        raise SystemExit("DRC is not clean - the board is not orderable")
+    print("DRC clean: no violations, nothing unconnected, parity with the schematic")
+
+    export_fab(out)
+
+
+def export_fab(pcb):
+    """Gerbers and drill files, zipped the way a fab wants them.
+
+    Only run once DRC is clean - these are the files that get manufactured,
+    and a stale zip next to a fixed board is a trap worth not setting.
+    """
+    gerbers = HERE / "gerbers"
+    if gerbers.exists():
+        shutil.rmtree(gerbers)
+    gerbers.mkdir()
+
+    layers = ("F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,"
+              "F.Mask,B.Mask,Edge.Cuts")
+    subprocess.run([str(KICAD_CLI), "pcb", "export", "gerbers",
+                    "--no-protel-ext", "--layers", layers,
+                    "-o", f"{gerbers}/", str(pcb)], capture_output=True, check=True)
+    # Separate plated and non-plated: the four mounting holes must not come
+    # back plated, and one merged file leaves that to the fab to guess.
+    subprocess.run([str(KICAD_CLI), "pcb", "export", "drill",
+                    "--format", "excellon", "--excellon-separate-th",
+                    "--generate-map", "--map-format", "gerberx2",
+                    "-o", f"{gerbers}/", str(pcb)], capture_output=True, check=True)
+
+    zip_path = HERE / f"{PROJECT}-gerbers"
+    shutil.make_archive(str(zip_path), "zip", gerbers)
+    print(f"fab files: {len(list(gerbers.iterdir()))} in {zip_path.name}.zip")
+
+
+if __name__ == "__main__":
+    main()
