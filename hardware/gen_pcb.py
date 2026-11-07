@@ -47,6 +47,7 @@ Two things are load-bearing and easy to get wrong, so both are checked:
 """
 
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -149,24 +150,25 @@ ROUTES = [
     # +5V. J1 pin 15 out to the left margin, down the west edge and along the
     # bottom to the 5 V inlet, with a branch up to the relay header. Nothing
     # else lives below y=140, so this is the one run with room to be wide.
-    ("+5V", POWER_W, "F", [(118.0, 121.56), (112.0, 121.56), (112.0, 144.0),
-                           (178.0, 144.0), (178.0, 138.0), (184.0, 138.0)]),
-    ("+5V", POWER_W, "F", [(166.0, 144.0), (166.0, 131.0), (170.0, 131.0),
-                           (170.0, 134.0)]),
+    ("+5V", POWER_W, "F", [(118.0, 121.56), (118.0, 124.5), (112.0, 124.5),
+                           (112.0, 144.0), (178.0, 144.0), (178.0, 138.0),
+                           (184.0, 138.0)]),
+    ("+5V", POWER_W, "F", [(166.0, 144.0), (166.0, 134.0), (170.0, 134.0)]),
 
     # +3V3. Up from J2 pin 15 to the two 1k pull-ups - this is the vertical at
     # x=152 that the whole placement is arranged around - then back down to the
     # decoupling pair.
-    ("+3V3", POWER_W, "F", [(143.4, 121.56), (148.0, 121.56), (148.0, 116.0),
-                            (152.0, 116.0), (152.0, 100.0)]),
-    ("+3V3", POWER_W, "F", [(148.0, 121.56), (148.0, 128.0), (150.0, 128.0)]),
-    ("+3V3", POWER_W, "F", [(150.0, 128.0), (150.0, 124.0), (158.0, 124.0),
+    ("+3V3", POWER_W, "F", [(143.4, 121.56), (143.4, 124.5), (145.2, 124.5),
+                            (145.2, 116.0), (152.0, 116.0), (152.0, 100.0)]),
+    ("+3V3", POWER_W, "F", [(145.2, 124.5), (145.2, 128.0), (150.0, 128.0)]),
+    ("+3V3", POWER_W, "F", [(150.0, 128.0), (150.0, 126.0), (158.0, 126.0),
                             (158.0, 128.0)]),
 
     # SENSE_CLOSED. Threads the J2 pad column between pins 5 and 6, runs east
     # above the closed channel, and drops onto the node between R5 and R3.
     ("SENSE_CLOSED", SIGNAL_W, "F", [(118.0, 98.7), (139.0, 98.7),
-                                     (141.0, 97.43), (164.0, 97.43),
+                                     (141.0, 97.43), (146.0, 97.43),
+                                     (148.0, 94.5), (164.0, 94.5),
                                      (164.0, 100.0)]),
     ("SENSE_CLOSED", SIGNAL_W, "F", [(162.16, 100.0), (168.0, 100.0)]),
     ("SENSE_CLOSED", SIGNAL_W, "F", [(164.0, 100.0), (164.0, 106.0)]),
@@ -197,8 +199,8 @@ ROUTES = [
                                  (174.0, 139.08), (170.0, 139.08)]),
 
     # Button. J2 pin 1 straight across to the switch.
-    ("BTN", SIGNAL_W, "F", [(143.4, 86.0), (148.0, 86.0), (150.0, 84.0),
-                            (154.0, 84.0), (160.5, 84.0)]),
+    ("BTN", SIGNAL_W, "F", [(143.4, 86.0), (145.0, 84.0), (154.0, 84.0),
+                            (160.5, 84.0)]),
 ]
 
 # Where SENSE_OPEN changes layer. Both sit well clear of the +3V3 vertical
@@ -390,6 +392,68 @@ def build():
     return out, want, segments
 
 
+def _seg_rect_gap(p, q, rect):
+    """Distance from segment p-q to an axis-aligned rect, 0 if it touches."""
+    x0, y0, x1, y1 = rect
+    def pt_seg(px, py, ax, ay, bx, by):
+        dx, dy = bx - ax, by - ay
+        if dx == dy == 0:
+            return math.hypot(px - ax, py - ay)
+        t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+    for px, py in (p, q):
+        if x0 <= px <= x1 and y0 <= py <= y1:
+            return 0.0
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    best = min(pt_seg(cx, cy, *p, *q) for cx, cy in corners)
+    for i in range(4):
+        a, bb = corners[i], corners[(i + 1) % 4]
+        best = min(best, pt_seg(*p, *a, *bb), pt_seg(*q, *a, *bb))
+    return best
+
+
+def check_silk_over_copper(board):
+    """No silkscreen text printed on top of a track.
+
+    KiCad does not test this, because it is not a manufacturing defect - silk
+    ink sits on soldermask and the board works either way. It is a legibility
+    defect, and on this board the silk that matters most is the pin names you
+    read while wiring it. The first routed version printed "D23" straight
+    through the button track, which is how this check came to exist.
+
+    Measured segment-to-rectangle, not bounding box to bounding box: every
+    diagonal track reads as a false positive otherwise.
+    """
+    def mmf(v):
+        return pcbnew.ToMM(v)
+
+    texts = []
+    for d in board.GetDrawings():
+        if isinstance(d, pcbnew.PCB_TEXT) and d.GetLayer() == pcbnew.F_SilkS:
+            texts.append((d.GetText(), d.GetBoundingBox()))
+    for fp in board.GetFootprints():
+        for f in (fp.Reference(), fp.Value()):
+            if f.IsVisible() and f.GetLayer() == pcbnew.F_SilkS:
+                texts.append((f"{fp.GetReference()} {f.GetText()}", f.GetBoundingBox()))
+
+    problems, closest = [], []
+    for t in board.GetTracks():
+        if t.Type() != pcbnew.PCB_TRACE_T or t.GetLayer() != pcbnew.F_Cu:
+            continue
+        p = (mmf(t.GetStart().x), mmf(t.GetStart().y))
+        q = (mmf(t.GetEnd().x), mmf(t.GetEnd().y))
+        half = mmf(t.GetWidth()) / 2
+        for name, bb in texts:
+            rect = (mmf(bb.GetLeft()), mmf(bb.GetTop()),
+                    mmf(bb.GetRight()), mmf(bb.GetBottom()))
+            gap = _seg_rect_gap(p, q, rect) - half
+            closest.append(gap)
+            if gap <= 0:
+                problems.append(f"silk {name!r} sits on the {t.GetNetname()} track "
+                                f"{p} -> {q}")
+    return problems, (min(closest) if closest else None)
+
+
 def verify(path, want):
     """Reload the saved file and check it against the circuit, not memory."""
     board = pcbnew.LoadBoard(str(path))
@@ -423,6 +487,11 @@ def verify(path, want):
     missing = set(COMPONENTS) - {fp.GetReference() for fp in board.GetFootprints()}
     if missing:
         problems.append(f"missing footprints: {sorted(missing)}")
+
+    silk, gap = check_silk_over_copper(board)
+    problems += silk
+    if gap is not None:
+        print(f"silk legibility: no text on copper, closest {gap:.3f} mm")
 
     return problems
 
