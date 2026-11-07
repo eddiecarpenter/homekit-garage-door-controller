@@ -447,10 +447,18 @@ side. That was measured by bisecting with DRC, not by arithmetic: clean at
 
 ## Board size and fab
 
-83 x 62 mm, two layers, FR-4 1.6 mm. The outline is exactly 83.000 x
-62.000 mm — fabs cut to the Edge.Cuts centreline.
+88 x 50 mm, two layers, FR-4 1.6 mm. The outline is exactly 88.000 x
+50.000 mm — fabs cut to the Edge.Cuts centreline.
 
-It was 100 x 72 and came down in two steps. The first took the edges in to the
+**The dev board overhangs the bottom edge on purpose.** Its USB-C socket is the
+only power inlet, so it has to clear the board for a cable to reach the
+enclosure wall. `J1`/`J2` pin 15 sits 4.44 mm above the bottom edge, and
+everything on the module below that — the last few millimetres of its PCB and
+the connector itself — hangs over the edge. This is why the board is 50 mm tall
+rather than 62: the strip of board that used to sit under the USB-C had to go,
+and the power and relay cluster moved up into the band `C3` and `C4` vacated.
+
+It was 100 x 72 and came down in three steps. The first took the edges in to the
 content: the old ones were set by silkscreen and by a `+5V` detour down the
 left margin, none of which had to be where it was. The second moved `C3` and
 `C4` from below their sense channels to above them, which cleared the whole

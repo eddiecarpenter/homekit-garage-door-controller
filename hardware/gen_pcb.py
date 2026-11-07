@@ -78,11 +78,11 @@ SHEET_UUID = str(uuid.uuid5(NS, "sheet"))
 # of pin length, and the two limit-switch headers have to sit outboard of the
 # resistor chains that feed them. Width is the module plus those chains; height
 # is the module plus the relay and power cluster below it.
-X0, Y0, W, H = 108.0, 80.0, 83.0, 62.0
+X0, Y0, W, H = 106.0, 80.0, 88.0, 50.0
 
 # J1 pad 1 is the antenna end of the module, so the module runs down the board
 # from here and its antenna overhangs the top edge.
-MOD_X, MOD_Y = 118.0, 86.0
+MOD_X, MOD_Y = 118.0, 90.0
 J2_X = MOD_X + DEVKIT_ROW_SPACING_MM
 
 # ref: (x, y, rotation). Co-ordinates are the footprint origin, which for all
@@ -121,8 +121,8 @@ PLACEMENT = {
     # pin on all three connectors - J3 is upside down for routing reasons, and
     # these two now match it rather than contradicting it. Pin 1 does not move,
     # so neither route changes.
-    "J4":  (184.0, 100.0, 180),
-    "J5":  (184.0, 114.0, 180),
+    "J4":  (182.0, 100.0, 180),
+    "J5":  (182.0, 114.0, 180),
 
     # Rotated, not rewired. J3's pin order is the CW-025's own flying lead
     # (1 DC+, 2 DC-, 3 IN) and is not ours to choose - swapping the nets would
@@ -130,15 +130,17 @@ PLACEMENT = {
     # Turning the header 180 deg puts pad 1 at the bottom, nearest the +5V run
     # along the board edge, and pad 3 at the top where RELAY_IN already
     # arrives. Same connector, same cable, both routes now straight in.
-    "J3":  (184.0, 128.08, 180),
+    "J3":  (182.0, 126.0, 180),
 
     # The relay pull-down. The 10k is the boot-time safety, so it stays on the
     # RELAY_IN run rather than being pushed somewhere convenient.
-    "R2":  (150.0, 130.0, 0),
+    # In the strip below the decoupling pair, which is the only place a
+    # 12.3 mm axial part fits once C1 and C2 have taken the band above it.
+    "R2":  (160.0, 125.0, 0),
 
     # 3V3 decoupling, as close to J2 pin 15 as the terminal row allows.
-    "C1":  (150.0, 124.5, 0),
-    "C2":  (158.0, 124.5, 0),
+    "C1":  (153.0, 119.0, 0),
+    "C2":  (161.0, 119.0, 0),
 }
 
 HIDE_REF = {"J3", "J4", "J5"}   # see the LABELS note
@@ -148,16 +150,18 @@ HIDE_REF = {"J3", "J4", "J5"}   # see the LABELS note
 # reference left on its auto-placed spot still sits on top of whatever took
 # that spot. These go inside their own connector, where they are out of the
 # way and still say which part they belong to.
-REF_POS = {"J3": (184.0, 125.54), "J4": (184.0, 98.73), "J5": (184.0, 112.73)}
+# C1 is round and its auto-placed reference lands on R6. Parked west of it.
+REF_POS = {"J3": (182.0, 123.46), "J4": (182.0, 98.73), "J5": (182.0, 112.73),
+           "C1": (148.0, 119.0)}
 
 # 4 mm in from each corner. The top-left one lands on the edge of the antenna
 # rule area, so put nylon hardware through that one - see README.
-MOUNTING_HOLES = [(112.0, 84.0), (187.0, 84.0), (112.0, 138.0), (187.0, 138.0)]
+MOUNTING_HOLES = [(110.0, 84.0), (190.0, 84.0), (110.0, 126.0), (190.0, 126.0)]
 
 # Ground pour and tracks stay out of this rectangle: the WROOM's printed
 # antenna sits here and copper under it detunes the radio. A garage is a
 # marginal Wi-Fi location already.
-KEEPOUT = (MOD_X - 6.0, Y0 + 0.5, J2_X + 6.0, 100.0)
+KEEPOUT = (MOD_X - 6.0, Y0 + 0.5, J2_X + 6.0, MOD_Y + 14.0)
 
 SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
         "VIN/5V": "VIN", "GND": "GND", "3V3": "3V3"}
@@ -182,14 +186,14 @@ SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
 PIN_LABELS = [
     (97.46, "GND"), (100.0, "SIG"),        # J4, closed limit
     (111.46, "GND"), (114.0, "SIG"),       # J5, open limit
-    (123.0, "IN"), (125.54, "GND"), (128.08, "+5V"),   # J3, relay module
+    (120.92, "IN"), (123.46, "GND"), (126.0, "+5V"),   # J3, relay module
 ]
 
-LABELS = [(184.0,  93.5, "J4 CLOSED", 1.0), (184.0, 107.0, "J5 OPEN", 1.0),
-          (184.0, 119.0, "J3 RELAY", 1.0),
+LABELS = [(182.0,  93.5, "J4 CLOSED", 1.0), (182.0, 107.0, "J5 OPEN", 1.0),
+          (182.0, 117.5, "J3 RELAY", 1.0),
           # 0.8 mm is the board's minimum silk text height, not a free choice.
           (131.0,  84.0, "ANTENNA - NO POUR", 0.8),
-          (140.0, 139.0, "GARAGE DOOR CONTROLLER", 1.0)]
+          (130.0, 127.6, "GARAGE DOOR", 0.8)]
 
 SIGNAL_W, POWER_W = 0.3, 0.5
 VIA_DIA, VIA_DRILL = 0.8, 0.4
@@ -198,64 +202,59 @@ VIA_DIA, VIA_DRILL = 0.8, 0.4
 # several polylines and a branch is just a polyline starting on an existing one.
 # "B" is the ground-plane layer; the zone filler opens up around anything there.
 ROUTES = [
-    # +5V. Straight down from J1 pin 15 and along the bottom to the relay
-    # header's pin 1, which the 180 deg rotation put nearest this run.
-    ("+5V", POWER_W, "F", [(118.0, 121.56), (118.0, 134.0), (184.0, 134.0),
-                           (184.0, 128.08)]),
+    # +5V. Down from J1 pin 15 and along the bottom edge to the relay header.
+    ("+5V", POWER_W, "F", [(118.0, 125.56), (118.0, 129.0), (178.0, 129.0),
+                           (178.0, 126.0), (182.0, 126.0)]),
 
-    # +3V3. East out of J2 pin 15 to the decoupling pair, with a branch north
-    # in the 1.9 mm sliver between J2's pads and its pin labels, up to the two
-    # 1k pull-ups.
-    ("+3V3", POWER_W, "F", [(143.4, 121.56), (143.4, 124.5), (150.0, 124.5)]),
-    ("+3V3", POWER_W, "F", [(145.2, 124.5), (145.2, 116.0), (152.0, 116.0),
-                            (152.0, 100.0)]),
-    # Round the north side of C1, because C1 pin 2 is in the direct path.
-    ("+3V3", POWER_W, "F", [(150.0, 124.5), (150.0, 122.0), (158.0, 122.0),
-                            (158.0, 124.5)]),
+    # +3V3. J2 pin 15 cannot leave eastward at its own level - its "3V3" and
+    # "GND" pin labels sit in that corridor - so it drops below them first,
+    # runs east under the labels and climbs to the decoupling pair.
+    ("+3V3", POWER_W, "F", [(143.4, 125.56), (143.4, 127.3), (153.0, 127.3),
+                            (153.0, 119.0)]),
+    ("+3V3", POWER_W, "F", [(153.0, 119.0), (152.0, 118.0), (152.0, 100.0)]),
+    ("+3V3", POWER_W, "F", [(152.0, 116.0), (161.0, 116.0), (161.0, 119.0)]),
 
-    # SENSE_CLOSED. Threads the J2 pad column between pins 5 and 6, climbs
-    # above the channel and runs straight into C3 - the cap sits on the line it
-    # filters - then drops onto the node between R5 and R3.
-    ("SENSE_CLOSED", SIGNAL_W, "F", [(118.0, 98.7), (139.0, 98.7),
-                                     (141.0, 97.43), (146.0, 97.43),
+    # SENSE_CLOSED. Threads J2 between pins 5 and 6, climbs above the channel
+    # and runs into C3, which sits on the line it filters.
+    ("SENSE_CLOSED", SIGNAL_W, "F", [(118.0, 102.7), (139.0, 102.7),
+                                     (141.0, 101.43), (146.0, 101.43),
                                      (148.0, 94.5), (164.0, 94.5)]),
     ("SENSE_CLOSED", SIGNAL_W, "F", [(164.0, 94.5), (164.0, 100.0)]),
     ("SENSE_CLOSED", SIGNAL_W, "F", [(162.16, 100.0), (168.0, 100.0)]),
 
-    # SENSE_OPEN. The only net that cannot stay on one layer: it threads J2
-    # between pins 7 and 8, then has to cross the +3V3 branch, so it dives to
-    # B.Cu for 6 mm and comes back up east of it, into C4 and then the node.
-    ("SENSE_OPEN", SIGNAL_W, "F", [(118.0, 101.24), (139.0, 101.24),
-                                   (141.0, 102.51), (149.0, 102.51),
-                                   (149.0, 104.0)]),
-    ("SENSE_OPEN", SIGNAL_W, "B", [(149.0, 104.0), (155.0, 104.0)]),
-    ("SENSE_OPEN", SIGNAL_W, "F", [(155.0, 104.0), (155.0, 108.5),
+    # SENSE_OPEN. Threads J2 between pins 7 and 8, then ducks under the +3V3
+    # spine on B.Cu to reach C4 and the node.
+    ("SENSE_OPEN", SIGNAL_W, "F", [(118.0, 105.24), (139.0, 105.24),
+                                   (141.0, 106.51), (149.0, 106.51),
+                                   (149.0, 107.0)]),
+    ("SENSE_OPEN", SIGNAL_W, "B", [(149.0, 107.0), (157.0, 107.0)]),
+    ("SENSE_OPEN", SIGNAL_W, "F", [(157.0, 107.0), (157.0, 108.5),
                                    (164.0, 108.5)]),
     ("SENSE_OPEN", SIGNAL_W, "F", [(164.0, 108.5), (164.0, 114.0)]),
     ("SENSE_OPEN", SIGNAL_W, "F", [(162.16, 114.0), (168.0, 114.0)]),
 
-    # The two switch legs: 100R out to its header, 6 mm each.
-    ("SW_CLOSED", SIGNAL_W, "F", [(178.16, 100.0), (184.0, 100.0)]),
-    ("SW_OPEN",   SIGNAL_W, "F", [(178.16, 114.0), (184.0, 114.0)]),
+    ("SW_CLOSED", SIGNAL_W, "F", [(178.16, 100.0), (182.0, 100.0)]),
+    ("SW_OPEN",   SIGNAL_W, "F", [(178.16, 114.0), (182.0, 114.0)]),
 
-    # RELAY_IN. Threads J2 between pins 9 and 10, down the channel between the
-    # header rows, then east under the decoupling pair to R2 and the relay
-    # header's pin 3.
-    ("RELAY_IN", SIGNAL_W, "F", [(118.0, 106.32), (139.0, 106.32),
-                                 (140.0, 107.59), (140.0, 130.0),
-                                 (150.0, 130.0)]),
-    ("RELAY_IN", SIGNAL_W, "F", [(140.0, 126.0), (170.0, 126.0),
-                                 (170.0, 123.0), (184.0, 123.0)]),
+    # RELAY_IN. Threads J2 between pins 9 and 10, down the channel, then east
+    # to R2 and the relay header. It has to cross the +3V3 feed into C1, so it
+    # takes the second via pair on the board and passes underneath it.
+    ("RELAY_IN", SIGNAL_W, "F", [(118.0, 110.32), (139.0, 110.32),
+                                 (141.0, 111.59), (145.3, 111.59),
+                                 (145.3, 121.3), (150.0, 121.3)]),
+    ("RELAY_IN", SIGNAL_W, "B", [(150.0, 121.3), (157.0, 121.3)]),
+    ("RELAY_IN", SIGNAL_W, "F", [(157.0, 121.3), (178.0, 121.3),
+                                 (178.0, 120.92), (182.0, 120.92)]),
+    ("RELAY_IN", SIGNAL_W, "F", [(160.0, 121.3), (160.0, 125.0)]),
 
-    # Button. J2 pin 1 over the D23 label to the switch, and across its two
-    # pad-1 legs, which KiCad wants joined in copper.
-    ("BTN", SIGNAL_W, "F", [(143.4, 86.0), (145.0, 84.0), (154.0, 84.0),
-                            (160.5, 84.0)]),
+    # Button. J2 pin 1 is the top pin, so BTN steps up past it and across.
+    ("BTN", SIGNAL_W, "F", [(143.4, 90.0), (143.4, 86.0), (145.0, 84.0),
+                            (154.0, 84.0), (160.5, 84.0)]),
 ]
 
-# Where SENSE_OPEN changes layer. Both sit well clear of the +3V3 vertical
-# they are there to duck under.
-VIAS = [("SENSE_OPEN", 149.0, 104.0), ("SENSE_OPEN", 155.0, 104.0)]
+VIAS = [("SENSE_OPEN", 149.0, 107.0), ("SENSE_OPEN", 157.0, 107.0),
+        ("RELAY_IN", 150.0, 121.3), ("RELAY_IN", 157.0, 121.3)]
+
 
 
 def mm(v):
@@ -402,6 +401,11 @@ def build():
         fp.SetPosition(at(x, y))
         fp.Reference().SetVisible(False)
         fp.Value().SetVisible(False)
+        # Park the hidden fields on the hole itself. Left auto-placed they sit
+        # above it, where they collide with the pin labels - invisible on the
+        # board, but drawn in grey in the editor.
+        fp.Reference().SetPosition(at(x, y + 2.5))
+        fp.Value().SetPosition(at(x, y + 2.5))
         board.Add(fp)
 
     add_outline(board)
@@ -419,7 +423,7 @@ def build():
         add_text(board, x, y, text, size)
 
     for y, text in PIN_LABELS:
-        add_text(board, 188.0, y, text, 0.8)
+        add_text(board, 186.5, y, text, 0.8)
 
     kx0, ky0, kx1, ky1 = KEEPOUT
     inset = 0.5
