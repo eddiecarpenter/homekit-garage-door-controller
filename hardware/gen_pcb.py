@@ -117,8 +117,12 @@ PLACEMENT = {
     # Every field connector in one column on the right edge, on a 14 mm
     # rhythm, so all wiring leaves the board the short way and nothing has to
     # cross it. Three identical 3-pin headers, each 5.08 mm of height.
-    "J4":  (184.0, 100.0, 0),
-    "J5":  (184.0, 114.0, 0),
+    # Rotated so GND sits above the signal pin, which makes pin 1 the bottom
+    # pin on all three connectors - J3 is upside down for routing reasons, and
+    # these two now match it rather than contradicting it. Pin 1 does not move,
+    # so neither route changes.
+    "J4":  (184.0, 100.0, 180),
+    "J5":  (184.0, 114.0, 180),
 
     # Rotated, not rewired. J3's pin order is the CW-025's own flying lead
     # (1 DC+, 2 DC-, 3 IN) and is not ours to choose - swapping the nets would
@@ -139,6 +143,13 @@ PLACEMENT = {
 
 HIDE_REF = {"J3", "J4", "J5"}   # see the LABELS note
 
+# Where to park a hidden reference field. Hiding one stops it being plotted but
+# NOT drawn: KiCad shows hidden text in grey in the PCB editor, so a hidden
+# reference left on its auto-placed spot still sits on top of whatever took
+# that spot. These go inside their own connector, where they are out of the
+# way and still say which part they belong to.
+REF_POS = {"J3": (184.0, 125.54), "J4": (184.0, 98.73), "J5": (184.0, 112.73)}
+
 # 4 mm in from each corner. The top-left one lands on the edge of the antenna
 # rule area, so put nylon hardware through that one - see README.
 MOUNTING_HOLES = [(112.0, 84.0), (187.0, 84.0), (112.0, 138.0), (187.0, 138.0)]
@@ -156,8 +167,8 @@ SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
 # above each block, which is exactly where the label that tells you what to
 # wire into it has to go - and of the two, "J4 CLOSED" on the board beats "J4"
 # on the board and "closed limit" only in the README.
-LABELS = [(184.0,  96.0, "J4 CLOSED", 1.0), (184.0, 110.5, "J5 OPEN", 1.0),
-          (184.0, 119.5, "J3 RELAY", 1.0),
+LABELS = [(184.0,  93.5, "J4 CLOSED", 1.0), (184.0, 107.0, "J5 OPEN", 1.0),
+          (184.0, 119.0, "J3 RELAY", 1.0),
           # 0.8 mm is the board's minimum silk text height, not a free choice.
           (131.0,  84.0, "ANTENNA - NO POUR", 0.8),
           (140.0, 139.0, "GARAGE DOOR CONTROLLER", 1.0)]
@@ -354,6 +365,8 @@ def build():
             fp.SetOrientationDegrees(rot)
         if ref in HIDE_REF:
             fp.Reference().SetVisible(False)
+        if ref in REF_POS:
+            fp.Reference().SetPosition(at(*REF_POS[ref]))
         # Links this footprint to its schematic symbol. Without it, Update PCB
         # from Schematic duplicates every part.
         fp.SetPath(pcbnew.KIID_PATH(
@@ -475,6 +488,46 @@ def check_silk_over_copper(board):
     return problems, (min(closest) if closest else None)
 
 
+def check_silk_text_collisions(board):
+    """No two pieces of silkscreen text sit on top of each other.
+
+    KiCad's own silkscreen-overlap rule does not cover this case, because a
+    hidden reference is not plotted and so cannot be a manufacturing defect.
+    It is still drawn - the PCB editor shows hidden text in grey - so a hidden
+    reference left on its auto-placed spot appears on top of whatever label
+    took that spot, and the board looks wrong to the person reading it. That is
+    how "J4" ended up printed across "J4 CLOSED".
+
+    Text bounding boxes are rectangles and tight, so comparing them is exact.
+    Footprint outlines are deliberately not compared: a round part like C1 has
+    a bounding box far larger than its silk, and every near-miss against it
+    reads as a collision when KiCad's geometry check says otherwise.
+    """
+    def tmm(v):
+        return pcbnew.ToMM(v)
+
+    texts = []
+    for d in board.GetDrawings():
+        if isinstance(d, pcbnew.PCB_TEXT) and d.GetLayer() == pcbnew.F_SilkS:
+            texts.append((f"{d.GetText()!r}", d.GetBoundingBox(), None))
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        for f in (fp.Reference(), fp.Value()):
+            if f.GetLayer() != pcbnew.F_SilkS or not f.GetText():
+                continue
+            tag = f"{ref} {f.GetText()!r}" + ("" if f.IsVisible() else " (hidden)")
+            texts.append((tag, f.GetBoundingBox(), ref))
+
+    problems = []
+    for i, (n1, b1, o1) in enumerate(texts):
+        for n2, b2, o2 in texts[i + 1:]:
+            if o1 is not None and o1 == o2:
+                continue
+            if b1.Intersects(b2):
+                problems.append(f"silk text {n1} overlaps {n2}")
+    return problems
+
+
 def verify(path, want):
     """Reload the saved file and check it against the circuit, not memory."""
     board = pcbnew.LoadBoard(str(path))
@@ -511,6 +564,7 @@ def verify(path, want):
 
     silk, gap = check_silk_over_copper(board)
     problems += silk
+    problems += check_silk_text_collisions(board)
     if gap is not None:
         print(f"silk legibility: no text on copper, closest {gap:.3f} mm")
 

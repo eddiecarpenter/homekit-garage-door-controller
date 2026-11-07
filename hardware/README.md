@@ -314,21 +314,23 @@ per connector saying both things is still better than two.
 All three sit in one column on the right edge, on a 14 mm rhythm, so every
 field wire leaves the board the short way and none of them crosses it.
 
-| | Part | Pin 1 | Pin 2 | Pin 3 |
-|---|---|---|---|---|
-| `J4` y=100 | 2-pin header | closed limit signal | GND |  |
-| `J5` y=114 | 2-pin header | open limit signal | GND |  |
-| `J3` y=128 | 3-pin header | `DC+` **(bottom)** | `DC-` | `IN` **(top)** |
+**Pin 1 is the bottom pin on all three.** Read each connector upwards from the
+board's bottom edge, not downwards from its label.
 
-`J3` is mounted upside down relative to the other two, and that is deliberate.
-Its pin order is the CW-025's own flying lead and is not ours to choose —
-swapping the net assignment would make a straight-through cable put a GPIO onto
-the module's supply rail. Rotating the footprint 180° instead puts pin 1
-nearest the `+5V` run along the bottom edge and pin 3 where `RELAY_IN` already
-arrives, so both routes go straight in with the electrical mapping untouched.
-**Pin 1 is the bottom pin on `J3` and the top pin on `J4` and `J5`.** The
-silkscreen label sits above each connector; count from the end nearest it for
-`J4` and `J5`, and from the far end for `J3`.
+| | Part | Bottom pin | | Top pin |
+|---|---|---|---|---|
+| `J4` | 2-pin header | 1 closed limit signal | | 2 GND |
+| `J5` | 2-pin header | 1 open limit signal | | 2 GND |
+| `J3` | 3-pin header | 1 `DC+` | 2 `DC-` | 3 `IN` |
+
+All three are mounted with pin 1 at the bottom, and `J3` is the reason. Its pin
+order is the CW-025's own flying lead and is not ours to choose — swapping the
+net assignment would make a straight-through cable put a GPIO onto the module's
+supply rail. Rotating the footprint 180° instead puts pin 1 nearest the `+5V`
+run along the bottom edge and pin 3 where `RELAY_IN` already arrives, so both
+routes go straight in with the electrical mapping untouched. `J4` and `J5` are
+turned the same way so that the rule is one rule rather than two, which also
+puts their GND pin above their signal pin.
 
 `J4` and `J5` dropped their third pin, which was a dedicated shield drain. The
 drain now shares the GND pin with the switch return. That is a real
