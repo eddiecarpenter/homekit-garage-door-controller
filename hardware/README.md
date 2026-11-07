@@ -395,16 +395,21 @@ side. That was measured by bisecting with DRC, not by arithmetic: clean at
 
 ## Board size and fab
 
-83 x 68 mm, two layers, FR-4 1.6 mm. The outline is exactly 83.000 x
-68.000 mm — fabs cut to the Edge.Cuts centreline.
+83 x 62 mm, two layers, FR-4 1.6 mm. The outline is exactly 83.000 x
+62.000 mm — fabs cut to the Edge.Cuts centreline.
 
-It was 100 x 72 and was shrunk to the content: the copper spans 73 x 61 mm, and
-the old edges were set by silk and by a `+5V` detour down the left margin, none
-of which had to be where it was. Both remaining dimensions are floored by the
-same thing, which is worth knowing before trying to go smaller — the dev board
-is 25.4 mm between pin rows and 35.6 mm of pin length, so width is the module
-plus the resistor chains beside it, and height is the module plus the relay and
-power cluster below it.
+It was 100 x 72 and came down in two steps. The first took the edges in to the
+content: the old ones were set by silkscreen and by a `+5V` detour down the
+left margin, none of which had to be where it was. The second moved `C3` and
+`C4` from below their sense channels to above them, which cleared the whole
+y=118..127 band and let `C1`, `C2`, `R2` and `J3` come up 4-5 mm each — 6 mm
+off the height, and five fewer track segments because several runs got shorter
+at the same time.
+
+Width is now floored by the dev board: 25.4 mm between pin rows plus the
+resistor chains beside it. Height is the module's 35.6 mm of pin length plus
+the power and relay cluster below it. Going materially smaller means a
+different topology, not more tidying.
 
 `gen_pcb.py` writes `gerbers/` and `garage-controller-gerbers.zip` once DRC is
 clean, and never before: a stale zip next to a fixed board is a trap worth not
@@ -418,13 +423,14 @@ re-quoted at the smaller size the same day:
 | | USD |
 |---|---|
 | 5 boards, 2-day build | 4.00 |
-| DHL Express, 2-4 business days, 0.22 kg | 21.38 |
+| DHL Express, 2-4 business days, ~0.2 kg | 21.38 |
 | **Total** | **25.38** |
 
 **The shrink saved nothing.** The 5-piece special offer is flat up to
 100 x 100 mm and the shipping tier did not move — only the parcel weight
-changed, 0.24 kg to 0.22 kg. Identical total at both sizes, checked rather
-than assumed. What the smaller board buys is enclosure choice.
+changed. Checked at 100 x 72 and again at 83 x 68: identical total both times,
+and 83 x 62 cannot be dearer than a size already quoted. What the smaller board
+buys is enclosure choice.
 
 Roughly NZ$42-45; treat that as soft, because the rate sources disagreed. Their
 JLCONE desktop app quotes $2.00 for the same boards. 15% GST on imports under
