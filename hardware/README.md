@@ -351,6 +351,45 @@ look, and swapping those two footprints back is a one-line change in
 `circuit.py`. Whatever is used, strain-relieve both cables at the enclosure
 wall so the connector is never what takes the pull.
 
+### What the silkscreen actually says
+
+Component **values are not printed**. Every `Value` field sits on `F.Fab`,
+which is an assembly-documentation layer and is not in the Gerber export, so
+`ESP32 30-pin right`, `Relay module`, `100nF` and the rest exist in the design
+file and never reach the board. The full printed set is 25 items:
+
+| Source | Content |
+|---|---|
+| Reference designators | `C1` `C2` `C3` `C4` `J1` `J2` `R2` `R3` `R4` `R5` `R6` `SW1` |
+| Pin names | `D32` `D33` `D26` `D23` `GND` x2 `3V3` `VIN` |
+| Connector labels | `J3 RELAY` `J4 CLOSED` `J5 OPEN` |
+| Notes | `ANTENNA - NO POUR` `GARAGE DOOR CONTROLLER` |
+
+`J3`, `J4` and `J5` have no separate designator because it is folded into their
+label. Their reference fields are hidden, and parked inside their own
+footprints by `REF_POS` so they do not ghost over anything in the editor.
+
+### The resistor mix-up this board invites
+
+**`R3` and `R4` are 100R. `R5` and `R6` are 1k.** Four identical axial
+resistors, two values, sitting in adjacent positions in two identical channels,
+with no value printed next to any of them. Fitting a pair the wrong way round
+is easy and silent.
+
+It is also the one assembly error on this board with a delayed consequence
+rather than an obvious one. The 1k sets the roughly 3 mA of wetting current
+that breaks the sulphide film on a silver microswitch contact; the 100R limits
+C3/C4's discharge into those contacts to about 33 mA. Swap them and you get
+roughly 30 mA of wetting current and almost no discharge limiting. The door
+would work perfectly on the bench and the limit switches would pit themselves
+shut over months — exactly the failure the resistor pair exists to prevent.
+
+Check the two pairs against this file before powering it, or print the values:
+folding them into the designators the way the connectors already do it
+(`R5 1k`, `R3 100R`) costs no extra silk items, only width, and
+`check_silk_text_collisions()` will say immediately whether they fit. Not done
+yet — see `docs/open-questions.md`.
+
 ### The antenna, honestly
 
 The keepout is real: no pour on either layer over the module's first 20 mm.

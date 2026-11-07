@@ -29,6 +29,16 @@ controller list is separate, and is only cleared by `U` or a factory reset.
 
 ## Needs a decision
 
+**Print component values on the silkscreen?** They are not printed now — all
+`Value` fields are on `F.Fab`, which is not in the Gerber export. The case for
+printing them is `R3`/`R4` at 100R against `R5`/`R6` at 1k: four identical
+axial resistors, two values, adjacent positions, and swapping a pair is silent
+on the bench but pits the limit switches shut over months. Folding the value
+into the designator the way the connectors already do (`R5 1k`, not `R5`) adds
+no silk items, only width. Recommendation: do it before ordering, since it
+costs nothing at the fab and the board is the only place the information is
+when you are holding a soldering iron.
+
 **Keep the Bluetooth unit as a fallback?** Keeping it means the relay parallels
 onto the same two terminals instead of replacing it, and you keep a known-good
 way of opening the door while debugging firmware on a ladder. Removing it frees
