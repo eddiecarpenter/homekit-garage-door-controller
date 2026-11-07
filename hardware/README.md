@@ -314,14 +314,25 @@ per connector saying both things is still better than two.
 All three sit in one column on the right edge, on a 14 mm rhythm, so every
 field wire leaves the board the short way and none of them crosses it.
 
-**Pin 1 is the bottom pin on all three.** Read each connector upwards from the
-board's bottom edge, not downwards from its label.
+**Every pin is named on the silkscreen**, in the margin to the right of the
+connector column, level with the pad it names. You should not need this table
+with the board in your hand — it is here to check the board against.
 
 | | Part | Bottom pin | | Top pin |
 |---|---|---|---|---|
-| `J4` | 2-pin header | 1 closed limit signal | | 2 GND |
-| `J5` | 2-pin header | 1 open limit signal | | 2 GND |
-| `J3` | 3-pin header | 1 `DC+` | 2 `DC-` | 3 `IN` |
+| `J4` | 2-pin header | 1 `SIG` closed limit | | 2 `GND` |
+| `J5` | 2-pin header | 1 `SIG` open limit | | 2 `GND` |
+| `J3` | 3-pin header | 1 `+5V` = `DC+` | 2 `GND` = `DC-` | 3 `IN` |
+
+Pin 1 is the bottom pin on all three, so read each connector upwards from the
+board's bottom edge rather than downwards from its label.
+
+`J4` and `J5` are a dry contact and so electrically symmetric — swapping the
+two cores does nothing at all. Their labels are there for the shield drain,
+which has to land on `GND` specifically, and because nothing about a connector
+tells a reader whether it is symmetric or polarised. `J3` is genuinely
+polarised, and its three names are `DC+`, `DC-` and `IN` on the CW-025's own
+silkscreen.
 
 All three are mounted with pin 1 at the bottom, and `J3` is the reason. Its pin
 order is the CW-025's own flying lead and is not ours to choose — swapping the

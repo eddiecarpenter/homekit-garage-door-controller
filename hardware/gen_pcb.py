@@ -167,6 +167,24 @@ SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
 # above each block, which is exactly where the label that tells you what to
 # wire into it has to go - and of the two, "J4 CLOSED" on the board beats "J4"
 # on the board and "closed limit" only in the README.
+# Per-pin names in the 6 mm margin right of the connector column, each one
+# level with the pad it names. The connector label above each says what the
+# cable is; these say which wire goes where, which is the thing you cannot
+# work out from the board while holding one.
+#
+# J4 and J5 are a dry contact and so electrically symmetric - swapping the two
+# cores does nothing. The labels are there for the shield drain, which has to
+# land on GND specifically, and because a reader cannot tell a symmetric
+# connector from a polarised one by looking.
+#
+# J3 is not symmetric and matters: these three are DC+, DC- and IN on the
+# CW-025's own silkscreen.
+PIN_LABELS = [
+    (97.46, "GND"), (100.0, "SIG"),        # J4, closed limit
+    (111.46, "GND"), (114.0, "SIG"),       # J5, open limit
+    (123.0, "IN"), (125.54, "GND"), (128.08, "+5V"),   # J3, relay module
+]
+
 LABELS = [(184.0,  93.5, "J4 CLOSED", 1.0), (184.0, 107.0, "J5 OPEN", 1.0),
           (184.0, 119.0, "J3 RELAY", 1.0),
           # 0.8 mm is the board's minimum silk text height, not a free choice.
@@ -399,6 +417,9 @@ def build():
 
     for x, y, text, size in LABELS:
         add_text(board, x, y, text, size)
+
+    for y, text in PIN_LABELS:
+        add_text(board, 188.0, y, text, 0.8)
 
     kx0, ky0, kx1, ky1 = KEEPOUT
     inset = 0.5
