@@ -34,7 +34,7 @@ only via pair on the board.
 Two things are load-bearing and easy to get wrong, so both are checked:
 
 1. Footprint paths. KiCad links a board to its schematic by symbol UUID. Set
-   them wrong and `Update PCB from Schematic` treats all sixteen parts as new
+   them wrong and `Update PCB from Schematic` treats all seventeen parts as new
    and duplicates them. The UUIDs are derived the same way gen_kicad.py derives
    them, from the same namespace.
 
@@ -104,7 +104,7 @@ PLACEMENT = {
     # lands on the run it is filtering instead of needing a stub of its own.
     "C3":  (164.0,  94.5, 0),
     "R5":  (152.0, 100.0, 0),
-    "R3":  (168.0, 100.0, 0),
+    "R3":  (166.0, 100.0, 0),
 
     # Open-limit channel, identical 14 mm lower, C4 above it the same way.
     # Keeping both caps above their channels clears the whole y=118..127 band,
@@ -112,7 +112,7 @@ PLACEMENT = {
     # 6 mm shorter.
     "C4":  (164.0, 108.5, 0),
     "R6":  (152.0, 114.0, 0),
-    "R4":  (168.0, 114.0, 0),
+    "R4":  (166.0, 114.0, 0),
 
     # Every field connector in one column on the right edge, on a 14 mm
     # rhythm, so all wiring leaves the board the short way and nothing has to
@@ -121,8 +121,8 @@ PLACEMENT = {
     # pin on all three connectors - J3 is upside down for routing reasons, and
     # these two now match it rather than contradicting it. Pin 1 does not move,
     # so neither route changes.
-    "J4":  (182.0, 100.0, 180),
-    "J5":  (182.0, 114.0, 180),
+    "J4":  (182.0, 100.0, 90),
+    "J5":  (182.0, 114.0, 90),
 
     # Rotated, not rewired. J3's pin order is the CW-025's own flying lead
     # (1 DC+, 2 DC-, 3 IN) and is not ours to choose - swapping the nets would
@@ -130,17 +130,32 @@ PLACEMENT = {
     # Turning the header 180 deg puts pad 1 at the bottom, nearest the +5V run
     # along the board edge, and pad 3 at the top where RELAY_IN already
     # arrives. Same connector, same cable, both routes now straight in.
-    "J3":  (182.0, 126.0, 180),
+    "J3":  (182.0, 126.0, 90),
 
-    # The relay pull-down. The 10k is the boot-time safety, so it stays on the
-    # RELAY_IN run rather than being pushed somewhere convenient.
-    # In the strip below the decoupling pair, which is the only place a
-    # 12.3 mm axial part fits once C1 and C2 have taken the band above it.
-    "R2":  (160.0, 125.0, 0),
+    # The base pull-down. The 10k is the boot-time safety, so it stays on the
+    # Q1_BASE run rather than being pushed somewhere convenient.
+    #
+    # Rotated 180, which is the whole reason this entry has a comment: pad 1 is
+    # the base end and it has to be the EASTERN pad, beside R1 and Q1. With
+    # pad 1 on the west, Q1_BASE runs along y=125 and goes straight through
+    # pad 2 - which is GND. That is a short that routes cleanly, fills the
+    # zone without complaint, and looks exactly like a working board.
+    "R2":  (167.0, 125.0, 180),
+
+    # Trigger drive, in the space J3's third pin and the +5V run gave back.
+    # R1 is the P2.54mm VERTICAL footprint, not the 10.16 mm horizontal the
+    # other five resistors use. Standing it on end is what makes it fit here
+    # at all, and a hand-populated board does not care.
+    "R1":  (169.5, 121.3, 0),
+
+    # Q1 below R1. TO-92_Inline puts the three leads on 1.27 mm centres, so
+    # the transistor drops in unbent. Pad 1 E, 2 B, 3 C - guarded by
+    # EXPECTED_PIN_NAMES in circuit.py, because the symbol could be reordered
+    # by a library update and the netlist would put the collector on GND.
+    "Q1":  (170.0, 127.0, 0),
 
     # 3V3 decoupling, as close to J2 pin 15 as the terminal row allows.
     "C1":  (153.0, 119.0, 0),
-    "C2":  (161.0, 119.0, 0),
 }
 
 HIDE_REF = {"J3", "J4", "J5"}   # see the LABELS note
@@ -151,8 +166,10 @@ HIDE_REF = {"J3", "J4", "J5"}   # see the LABELS note
 # that spot. These go inside their own connector, where they are out of the
 # way and still say which part they belong to.
 # C1 is round and its auto-placed reference lands on R6. Parked west of it.
-REF_POS = {"J3": (182.0, 123.46), "J4": (182.0, 98.73), "J5": (182.0, 112.73),
-           "C1": (148.0, 119.0)}
+# J3's own slot moved: with two pins instead of three, 123.46 is now pad 2
+# rather than the middle of the connector.
+REF_POS = {"J3": (182.0, 124.73), "J4": (182.0, 98.73), "J5": (182.0, 112.73),
+           "C1": (148.0, 119.0), "R1": (174.0, 118.0), "Q1": (166.0, 128.5)}
 
 # 4 mm in from each corner. The top-left one lands on the edge of the antenna
 # rule area, so put nylon hardware through that one - see README.
@@ -181,16 +198,31 @@ SILK = {"GPIO32": "D32", "GPIO33": "D33", "GPIO26": "D26", "GPIO23": "D23",
 # land on GND specifically, and because a reader cannot tell a symmetric
 # connector from a polarised one by looking.
 #
-# J3 is not symmetric and matters: these three are DC+, DC- and IN on the
-# CW-025's own silkscreen.
+# J3 is not symmetric and matters more than the other two. WALL+ carries Q1's
+# collector; WALL- is this board's GND. Swap them and the opener's pull-up
+# lands on our ground rail with Q1 across nothing. Neither of these is COM or
+# +24VDC - those are the opener's accessory terminals and no wire from this
+# board goes near them.
+# Only the pads with nothing routed into them. A 5 mm screw terminal is
+# 8.9 mm deep, so these labels had to come inside the block column, and the
+# signal pads have a track arriving at exactly the height their label wanted.
+# Naming the GND pads is the part that carries information anyway - the drain
+# has to land on GND specifically, and the signal pad is then the other one.
 PIN_LABELS = [
-    (97.46, "GND"), (100.0, "SIG"),        # J4, closed limit
-    (111.46, "GND"), (114.0, "SIG"),       # J5, open limit
-    (120.92, "IN"), (123.46, "GND"), (126.0, "+5V"),   # J3, relay module
+    (90.0, "DRN"), (95.0, "GND"),          # J4, closed limit - 3-way
+    (109.0, "GND"),                        # J5, open limit
+    (121.0, "W-"), (126.0, "W+"),          # J3, opener trigger
 ]
 
-LABELS = [(182.0,  93.5, "J4 CLOSED", 1.0), (182.0, 107.0, "J5 OPEN", 1.0),
-          (182.0, 117.5, "J3 RELAY", 1.0),
+# Each block's name goes in the gap above it. J3 gets none: J5's courtyard
+# ends 0.42 mm above J3's, and west of it is the trigger cluster, so there is
+# nowhere a 9-character label fits without landing on another part's silk.
+#
+# It loses less than it looks. "J3 OPENER" would say which cable; W+ and W- in
+# PIN_LABELS say which wire goes in which screw, which is the thing you cannot
+# work out from the board. The other two blocks are a symmetric dry contact
+# and genuinely need the cable named instead.
+LABELS = [(182.0,  85.0, "J4 CLOSED", 1.0), (182.0, 104.6, "J5 OPEN", 1.0),
           # 0.8 mm is the board's minimum silk text height, not a free choice.
           (131.0,  84.0, "ANTENNA - NO POUR", 0.8),
           (130.0, 127.6, "GARAGE DOOR", 0.8)]
@@ -202,17 +234,12 @@ VIA_DIA, VIA_DRILL = 0.8, 0.4
 # several polylines and a branch is just a polyline starting on an existing one.
 # "B" is the ground-plane layer; the zone filler opens up around anything there.
 ROUTES = [
-    # +5V. Down from J1 pin 15 and along the bottom edge to the relay header.
-    ("+5V", POWER_W, "F", [(118.0, 125.56), (118.0, 129.0), (178.0, 129.0),
-                           (178.0, 126.0), (182.0, 126.0)]),
-
     # +3V3. J2 pin 15 cannot leave eastward at its own level - its "3V3" and
     # "GND" pin labels sit in that corridor - so it drops below them first,
     # runs east under the labels and climbs to the decoupling pair.
     ("+3V3", POWER_W, "F", [(143.4, 125.56), (143.4, 127.3), (153.0, 127.3),
                             (153.0, 119.0)]),
     ("+3V3", POWER_W, "F", [(153.0, 119.0), (152.0, 118.0), (152.0, 100.0)]),
-    ("+3V3", POWER_W, "F", [(152.0, 116.0), (161.0, 116.0), (161.0, 119.0)]),
 
     # SENSE_CLOSED. Threads J2 between pins 5 and 6, climbs above the channel
     # and runs into C3, which sits on the line it filters.
@@ -220,7 +247,7 @@ ROUTES = [
                                      (141.0, 101.43), (146.0, 101.43),
                                      (148.0, 94.5), (164.0, 94.5)]),
     ("SENSE_CLOSED", SIGNAL_W, "F", [(164.0, 94.5), (164.0, 100.0)]),
-    ("SENSE_CLOSED", SIGNAL_W, "F", [(162.16, 100.0), (168.0, 100.0)]),
+    ("SENSE_CLOSED", SIGNAL_W, "F", [(162.16, 100.0), (166.0, 100.0)]),
 
     # SENSE_OPEN. Threads J2 between pins 7 and 8, then ducks under the +3V3
     # spine on B.Cu to reach C4 and the node.
@@ -231,21 +258,37 @@ ROUTES = [
     ("SENSE_OPEN", SIGNAL_W, "F", [(157.0, 107.0), (157.0, 108.5),
                                    (164.0, 108.5)]),
     ("SENSE_OPEN", SIGNAL_W, "F", [(164.0, 108.5), (164.0, 114.0)]),
-    ("SENSE_OPEN", SIGNAL_W, "F", [(162.16, 114.0), (168.0, 114.0)]),
+    ("SENSE_OPEN", SIGNAL_W, "F", [(162.16, 114.0), (166.0, 114.0)]),
 
-    ("SW_CLOSED", SIGNAL_W, "F", [(178.16, 100.0), (182.0, 100.0)]),
-    ("SW_OPEN",   SIGNAL_W, "F", [(178.16, 114.0), (182.0, 114.0)]),
+    # R3/R4 stand on end now, so their far pad is 9.5 mm further west and
+    # these two runs are that much longer. They pass under the terminal
+    # blocks, which carry no copper there.
+    ("SW_CLOSED", SIGNAL_W, "F", [(168.54, 100.0), (182.0, 100.0)]),
+    ("SW_OPEN",   SIGNAL_W, "F", [(168.54, 114.0), (182.0, 114.0)]),
 
-    # RELAY_IN. Threads J2 between pins 9 and 10, down the channel, then east
-    # to R2 and the relay header. It has to cross the +3V3 feed into C1, so it
-    # takes the second via pair on the board and passes underneath it.
-    ("RELAY_IN", SIGNAL_W, "F", [(118.0, 110.32), (139.0, 110.32),
-                                 (141.0, 111.59), (145.3, 111.59),
-                                 (145.3, 121.3), (150.0, 121.3)]),
-    ("RELAY_IN", SIGNAL_W, "B", [(150.0, 121.3), (157.0, 121.3)]),
-    ("RELAY_IN", SIGNAL_W, "F", [(157.0, 121.3), (178.0, 121.3),
-                                 (178.0, 120.92), (182.0, 120.92)]),
-    ("RELAY_IN", SIGNAL_W, "F", [(160.0, 121.3), (160.0, 125.0)]),
+    # TRIGGER. Threads J2 between pins 9 and 10, down the channel, then east
+    # to R1. It has to cross the +3V3 feed into C1, so it takes the second via
+    # pair on the board and passes underneath it. Shorter than the RELAY_IN
+    # run it replaces: it now stops at a resistor instead of carrying on to a
+    # connector, because the part that drives the opener is on the board.
+    ("TRIGGER", SIGNAL_W, "F", [(118.0, 110.32), (139.0, 110.32),
+                                (141.0, 111.59), (145.3, 111.59),
+                                (145.3, 121.3), (150.0, 121.3)]),
+    ("TRIGGER", SIGNAL_W, "B", [(150.0, 121.3), (157.0, 121.3)]),
+    ("TRIGGER", SIGNAL_W, "F", [(157.0, 121.3), (169.5, 121.3)]),
+
+    # Q1_BASE. R1's east pad down to the base, with R2 branching west off it.
+    # The branch sits at y=125 so it lands on R2 pad 1 and stops there - see
+    # the R2 placement note for what pad 1 being on the wrong side would do.
+    ("Q1_BASE", SIGNAL_W, "F", [(172.04, 121.3), (172.04, 125.0),
+                                (171.27, 126.0), (171.27, 127.0)]),
+    ("Q1_BASE", SIGNAL_W, "F", [(172.04, 125.0), (167.0, 125.0)]),
+
+    # WALL_SW. Collector to the connector, the only net on this board that
+    # leaves it and touches the opener's circuit. Q1's emitter needs no track:
+    # a THT pad sits on every copper layer, so the B.Cu ground pour takes it.
+    ("WALL_SW", SIGNAL_W, "F", [(172.54, 127.0), (178.0, 127.0),
+                                (178.0, 126.0), (182.0, 126.0)]),
 
     # Button. J2 pin 1 is the top pin, so BTN steps up past it and across.
     ("BTN", SIGNAL_W, "F", [(143.4, 90.0), (143.4, 86.0), (145.0, 84.0),
@@ -253,7 +296,7 @@ ROUTES = [
 ]
 
 VIAS = [("SENSE_OPEN", 149.0, 107.0), ("SENSE_OPEN", 157.0, 107.0),
-        ("RELAY_IN", 150.0, 121.3), ("RELAY_IN", 157.0, 121.3)]
+        ("TRIGGER", 150.0, 121.3), ("TRIGGER", 157.0, 121.3)]
 
 
 
@@ -416,14 +459,17 @@ def build():
         if signal not in SILK:
             continue
         py = MOD_Y + (int(pin) - 1) * 2.54
-        px = MOD_X - 4.0 if ref == "J1" else J2_X + 4.0
-        add_text(board, px, py, SILK[signal], 0.8)
+        px = MOD_X - 4.5 if ref == "J1" else J2_X + 4.5
+        # 1.0 mm, not the 0.8 mm board minimum. These are the labels you read
+        # with the module unplugged and a meter in your other hand, which is
+        # the worst possible time for text at the edge of legibility.
+        add_text(board, px, py, SILK[signal], 1.0)
 
     for x, y, text, size in LABELS:
         add_text(board, x, y, text, size)
 
     for y, text in PIN_LABELS:
-        add_text(board, 186.5, y, text, 0.8)
+        add_text(board, 176.0, y, text, 0.8)
 
     kx0, ky0, kx1, ky1 = KEEPOUT
     inset = 0.5

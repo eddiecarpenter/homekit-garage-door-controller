@@ -1,5 +1,16 @@
 # Breadboard layout
 
+**This describes the breadboard as it was actually built and bench-tested on
+2026-11-05, with a CW-025 relay module.** The design has moved on twice since:
+the relay is gone (Q1 switches the opener's wall-switch pair directly) and C2
+has been dropped. Those changes are in [circuit design](circuit.md).
+
+It is kept as a record rather than corrected, because a bench test is only
+worth anything if it describes the thing that was on the bench. If you are
+building today, read `hardware/circuit.py` and
+`hardware/snapboard/BUILD-CHECKS.md` instead — those are generated from the
+current design and machine-verified.
+
 Two stages. Stage 1 needs almost nothing and gets the firmware written. Stage 2
 adds the real relay drive and the sensor front end.
 
@@ -123,7 +134,7 @@ Unplug USB before wiring. Pin names are as silkscreened on the board.
 | 4 | `D23` (**J2-1**, top of the right header) | button | GND |
 | | `D23` | 100 nF | GND |
 | 5 | right red rail | `C1` 100 uF | GND — **polarised**, stripe and short leg negative |
-| | right red rail | `C2` 10 uF | GND — **polarised** |
+| | right red rail | `C2` 10 uF | GND — the kit part is an electrolytic and so **polarised**, though `circuit.py` specified a ceramic. `C2` was dropped from the design entirely on 2026-11-28 |
 | 6 | left red rail (5 V) | — | relay module `VCC` |
 | | GND | — | relay module `GND` |
 | | `D26` node | — | relay module `IN` |

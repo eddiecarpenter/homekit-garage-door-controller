@@ -169,14 +169,16 @@ left a bin under the door — and will not catch everything.
 |---|---|---|
 | `PULSE_MS` | 500 | Comfortably longer than a human press. Reduce to 250 if the opener double-triggers |
 | `MIN_PULSE_INTERVAL_MS` | 1000 | Refuse pulses closer than this, so a stuck automation cannot machine-gun the opener |
-| `DEBOUNCE_MS` | 50 | Reed contacts bounce, and they chatter as the door settles |
-| `TRAVEL_TIMEOUT_MS` | 30000 | Generous against a typical 12-20 s travel. Tune once measured |
+| `DEBOUNCE_MS` | 50 | Microswitch contacts bounce, and they chatter as the door settles. Measured holding cleanly on real hardware 2026-11-21 — presses of 1.9 to 5.5 s gave single clean transitions |
+| `TRAVEL_TIMEOUT_MS` | 45000 | Generous against a typical 12-20 s travel. Tune once measured. This table said 30000 until 2026-11-28; `src/Config.h` has always been the authority |
 
 ## Safety
 
-**Relay cannot fire on boot or brownout.** The 10 k hardware pull-down is the
-primary defence, holding the line low while the GPIO is high-impedance during
-reset. Firmware then **drives the pin low as its very first action** in the
+**The opener cannot be triggered on boot or brownout.** The 10 k hardware
+pull-down is the primary defence, holding Q1's base low while the GPIO is
+high-impedance during reset. Since 2026-11-28 it sits base-to-emitter rather
+than on the GPIO node, which removes one way for the base to end up floating -
+see [circuit design](circuit.md#opener-drive). Firmware then **drives the pin low as its very first action** in the
 `GarageDoor` constructor, before reading sensors or starting HomeSpan — an
 actively driven low is stronger than a pull-down, so the sooner it takes over
 the better.
@@ -260,7 +262,13 @@ an out-of-sequence error until `H` was run. The controller had cached keys for
 the old Device ID and was attempting pair-verify instead of pair-setup. `H`
 regenerates the Device ID and keeps the Wi-Fi credentials.
 
-### Verified 2026-11-06 — relay bench test
+### Verified 2026-11-06 — relay bench test (superseded hardware)
+
+**The relay is gone as of 2026-11-28** and Q1 now switches the opener directly,
+so this run tested a drive stage that no longer exists. It is kept because what
+it actually proved — the firmware's pulse timing, rate limit and reset
+behaviour — is unchanged, and because the reset test is the one that has to be
+repeated against the transistor before the opener is connected.
 
 CW-025 opto-isolated module, jumper on high-level trigger, 10 k pull-down on
 `IN`, opener terminals disconnected, meter across `COM` and `NO`.

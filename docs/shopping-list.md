@@ -79,11 +79,15 @@ consolidates to three sellers.
 
 ### Substitutions this forces
 
-**PN2222 instead of 2N3904, 1N4007 instead of 1N4148.** Both are in the ELEGOO
-kit and both are fine — the PN2222A handles more collector current than the
-2N3904, and the 1N4007 is a sturdier flyback diode than the 1N4148. Neither
-changes the circuit. In KiCad, `Diode:1N4007` shares the `1N4001` base symbol
-the netlist already uses, so only the value field changes.
+**PN2222 instead of 2N3904.** The kit's PN2222A handles more collector current
+than the 2N3904 and is otherwise identical here; `circuit.py` names it
+directly. The flyback diode substitution this section used to describe is moot
+— there is no coil and no diode since 2026-11-28.
+
+**Check the TO-92 lead order before soldering.** The KiCad symbol is E-B-C and
+the ON Semi part matches, but kit-marked "PN2222" parts are sometimes C-B-E.
+Diode test: the base forward-conducts to both other leads with the red probe
+on it, and of those two the higher reading is the emitter.
 
 **The relay module replaces the discrete drive on the breadboard.** The module
 carries its own opto-isolator, driver transistor and flyback diode, so `Q1`,
@@ -103,7 +107,7 @@ The discrete drive in [circuit.md](circuit.md) remains the design for the PCB.
 - **Not ordered:** enclosure,
   terminal blocks, pin sockets for the ESP32. All install-phase, none needed
   to start.
-- **Check you have:** a data-capable micro-USB cable (many charger cables are
+- **Check you have:** a data-capable USB-C cable (many charger cables are
   power-only) and a multimeter. The multimeter is not optional — the bench
   test depends on it.
 
@@ -113,7 +117,7 @@ The discrete drive in [circuit.md](circuit.md) remains the design for the PCB.
 |---|---|
 | Apple TV HD (A1625) | Home hub — gives remote access and automations |
 | 2-core 22 AWG shielded cable, 20 m | Sensor runs |
-| DoorWorks opener | `WALL SWITCH` / `COM` / `+24VDC` terminals, dry contact |
+| DoorWorks opener | Four terminals: `WALL+`, `WALL-`, `COM`, `+24VDC`. The wall pair reads 5 V open circuit and shorting it triggers the door |
 | 220 V ceiling socket above the opener | Powers the controller |
 
 ## Stage 1 — write the firmware
@@ -127,9 +131,9 @@ state machine on a desk. No relay, no garage door.
 | 2 | Breadboard, full size | 830-point (63 columns) — for the circuit | $5 |
 | 3 | Breadboard, half size | 400-point — for the ESP32 on its own | $3 |
 | 4 | Jumper wire kit | Male-male, 120 pieces, assorted lengths | $5 |
-| 5 | LED | 5 mm, any colour — stands in for the relay | $0.20 |
-| 6 | Resistor | 330 ohm, for the LED | $0.10 |
-| 7 | USB cable | Micro-USB, **data capable** — many charging cables are power-only | $3 |
+| 5 | LED | 5 mm, any colour — stands in for the opener | $0.20 |
+| 6 | Resistor | 330 ohm, for the LED. **Not optional** — a bare LED clamps the line at its forward voltage and the real drive then never works | $0.10 |
+| 7 | USB cable | USB-C, **data capable** — many charging cables are power-only | $3 |
 | | | **Stage 1 total** | **~$23** |
 
 Two breadboards because ESP32 dev boards are too wide to leave usable holes
@@ -143,14 +147,18 @@ A spare ESP32 is worth considering at $7 if you are new to this.
 
 | # | Item | Spec | ~Cost |
 |---|---|---|---|
-| 8 | Relay | SRD-05VDC-SL-C, 5 V coil, SPDT | $1 |
-| 9 | Transistor | 2N3904 NPN (BC337 for more margin) | $0.20 |
-| 10 | Diode | 1N4148 | $0.10 |
-| 11 | Resistors | 3 x 1 k, 1 x 10 k | $1 |
-| 12 | Capacitors | 100 uF electrolytic, 10 uF, 3 x 100 nF | $1 |
-| 13 | Push button | 6 mm tactile, normally open | $0.20 |
-| 14 | Reed switches | 2 x surface-mount door contact, NO, with magnets | $6 |
-| | | **Stage 2 total** | **~$10** |
+| 8 | Transistor | PN2222A NPN (2N3904 equivalent) | $0.20 |
+| 9 | Resistors | 3 x 1 k, 1 x 10 k, 2 x 100 R | $1 |
+| 10 | Capacitors | 100 uF electrolytic, 2 x 100 nF | $0.60 |
+| 11 | Push button | 6 mm tactile, normally open | $0.20 |
+| 12 | Limit switches | 2 x KW12-3 hinged roller lever microswitch, SPDT | $3 |
+| | | **Stage 2 total** | **~$5** |
+
+**No relay, no flyback diode.** Both left the design on 2026-11-28 — the
+transistor switches the opener's wall-switch pair directly. If you are
+following an older copy of this list, see
+[circuit design](circuit.md#the-decision-that-matters-most) for why, and for
+the isolation this gives up.
 
 Buy resistors and capacitors as an assortment kit rather than singly — it
 costs about the same and saves a second order when you want a different value.
@@ -159,12 +167,17 @@ costs about the same and saves a second order when you want a different value.
 
 | # | Item | Spec | ~Cost |
 |---|---|---|---|
-| 15 | USB power supply | 5 V, 1 A minimum | **Have one** — USB-C charger | — |
-| 16 | Enclosure | ABS, approx 100 x 70 x 30 mm | $5 |
-| 17 | Pin headers | 1 x 1x03 (`J3`), 2 x 1x02 (`J4` `J5`), 2.54 mm + crimp housings | $2 |
-| 18 | Stripboard | Veroboard, approx 100 x 70 mm | $2 |
-| 19 | Pin sockets | 2 x 1x19, 2.54 mm, for the dev board | $2 |
-| | | **Install total** | **~$17** |
+| 13 | USB power supply | 5 V, 1 A minimum | **Have one** — USB-C charger | — |
+| 14 | USB-C cable | Jaycar WC8000, 1 m USB 2.0 C-to-C. Captive through a half-moon notch at the lid seam | $9.90 |
+| 15 | Enclosure | Jaycar HB6014, flanged ABS, 83 x 54 x 31 mm | $7.20 |
+| 16 | Screw terminals | 2 x HM3172 (2-way) + 1 x HM3173 (3-way), 5 mm pitch. The 3-way goes on the closed channel so the shield drain gets its own pin | $6 |
+| 17 | Stripboard | Veroboard, approx 100 x 70 mm | $2 |
+| 18 | Pin sockets | 2 x 1x15 female, 2.54 mm, for the dev board — or one 1x40 strip cut down | $2 |
+| | | **Install total** | **~$27** |
+
+The terminal blocks interlock, so the 2-way and 3-way clip into one rigid
+7-terminal strip if you want them to. The PCB does not rely on that — the
+blocks sit on a 14 mm rhythm rather than a continuous 5 mm pitch.
 
 Skip 18 and 19 if you order a PCB instead — see
 [hardware/README.md](../hardware/README.md). A fab run is about $5 for five
@@ -175,23 +188,24 @@ boards plus roughly $20 shipping, and takes one to two weeks.
 | Item | Needed for | Status |
 |---|---|---|
 | Soldering station | Stripboard assembly | **Ordered** — TOPEX 60 W digital, `B08PHWD6DW`, $61.69 |
-| Multimeter | **The bench test.** Not optional — it is what proves the relay cannot close on a reboot | Check you have one |
-| Data-capable micro-USB cable | Flashing the ESP32 | Check — many charger cables are power-only |
+| Multimeter | **The bench test.** Not optional — it is what proves the opener cannot be triggered by a reboot | Check you have one |
+| Data-capable USB-C cable | Flashing the ESP32 | Check — many charger cables are power-only |
 | Wire strippers | Sensor cable | Check you have one |
 | Magnifying lamp | Checking solder bridges and stripboard track cuts | **Ordered** — 2-in-1 clip-on magnifier lamp, `B0GVZK7ZLP`, $41.80 |
 
-### USB cable — check the board first
+### USB cable
 
-The ESP32 listing does not say whether the board has **micro-USB or USB-C**.
-Do not buy a cable until it arrives.
+**The board is USB-C.** Confirmed on the physical board, so the micro-USB
+advice this section used to carry is gone.
 
-If it is micro-USB and the charger is USB-C only, the cable matters: a USB-C
-source supplies no power until it detects a device on the CC pins. A compliant
-USB-C-to-micro-USB cable carries a 56 kOhm pull-up to present as a legacy
-device; cheap ones omit it and the charger simply does nothing.
+One thing still to check before relying on a C-to-C cable with a C-only
+charger: a USB-C source supplies no power until it sees 5.1 kOhm pull-downs on
+the CC pins, and not every dev board fits them. Plug the board into the
+USB-C charger with a C-to-C cable and see whether it powers up. If it does
+not, the board lacks the resistors and you want a USB-A-to-C cable plus an
+A-type charger instead.
 
-Buy a USB-IF compliant cable, and a **data** cable — it is also the programming
-link.
+Buy a **data** cable either way — it is also the programming link.
 
 ### On the magnifier
 
@@ -245,12 +259,10 @@ is present:
 | `R3`, `R4` 100 R | Resistor 100 Ohm x10 |
 | LED series resistor (stage 1) | Resistor 330 Ohm x10 |
 | `C1` 100 uF | Electrolytic 100 uF 50 V x5 |
-| `C2` 10 uF | Electrolytic 10 uF 50 V x5 |
 | `C3`, `C4` 100 nF (and `C5` on the breadboard) | "104" ceramic x10 |
 | `SW1` | Button x10 |
 | Stage-1 LED | Red LED x10 |
-| `Q1` if going discrete | PN2222 x5 |
-| `D1` if going discrete | Diode x5 |
+| `Q1` | PN2222 x5 |
 
 **The "104pF Ceramic Capacitor" label is wrong.** `104` is a marking code: 10 x
 10^4 pF = **100 nF**. Those orange discs are `C3` and `C4` on the PCB, plus
@@ -258,9 +270,10 @@ is present:
 HomeSpan's three-second button hold already debounces it. The 22 pF parts
 genuinely are 22 pF and are not used here.
 
-The PN2222 transistors and diodes mean the discrete relay drive can be built
-without another order, so the module and the discrete version can be compared
-on the bench.
+The PN2222 transistors mean the opener drive can be built without another
+order — it is three parts now (`Q1`, `R1`, `R2`) and the kit has all of them.
+The diodes in the kit are no longer needed by this design; `D1` left with the
+relay coil.
 
 **The kit's "40Pin Header x2" are male pins.** Seating the ESP32 on stripboard
 needs **female sockets**, which are not in the kit.

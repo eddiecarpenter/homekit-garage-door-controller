@@ -7,18 +7,16 @@ Prices are indicative.
 | # | Item | Specification | Notes | ~Cost |
 |---|---|---|---|---|
 | 1 | ESP32 dev board | ESP32-WROOM-32, **30-pin, USB-C** | Original ESP32. Avoid ESP8266 and ESP32-S3 | $11 |
-| 2 | Relay | SRD-05VDC-SL-C or similar, 5 V coil, SPDT | Bare relay, driven discretely — see [circuit design](circuit.md) | $1 |
-| 3 | Transistor | 2N3904 NPN (BC337 for more margin) | Relay driver | $0.20 |
-| 4 | Diode | 1N4148 | Coil flyback — banded end to +5 V | $0.10 |
+| 2 | Transistor | PN2222A NPN (2N3904 is fine too) | Switches the opener's wall-switch pair directly. **No relay** — see [circuit design](circuit.md) | $0.20 |
 | 5 | Limit switches | 2 x hinged roller lever microswitch, SPDT | Actuated by the trolley knob. See [circuit design](circuit.md) | $3 |
 | 6 | USB power supply | 5 V, 1 A minimum | Into the ceiling socket above the opener. Buy a reputable one | $5 |
 | 7 | Resistors | 3 x 1 k, 1 x 10 k, 2 x 100 R | Base drive, base pull-down, two wetting pull-ups, two input series | $1 |
-| 8 | Capacitors | 100 uF electrolytic, 10 uF ceramic, 3 x 100 nF | Rail decoupling and input filtering | $1 |
+| 8 | Capacitors | 100 uF electrolytic, 2 x 100 nF | Rail bulk and input filtering. The 10 uF ceramic was dropped 2026-11-28 | $0.60 |
 | 9 | Push button | Momentary tactile, normally open | HomeSpan pairing and factory reset | $0.20 |
-| 10 | Enclosure | ABS, approx 100 x 70 x 30 mm | Must take screw terminals and a USB entry | $5 |
-| 11 | Terminal blocks | 4-way screw terminal or Wago connectors | For the opener and sensor wiring | $3 |
+| 10 | Enclosure | Jaycar HB6014, flanged ABS, 83 x 54 x 31 mm | The relay module no longer has to fit in it, which is why it got smaller. **The current PCB is 88 mm wide and does not fit this box** — see [open questions](open-questions.md) | $7.20 |
+| 11 | Terminal blocks | 2 x 2-way + 1 x 3-way PCB screw terminal, 5 mm pitch (Jaycar HM3172 / HM3173) | Opener and both sensor runs. The spare terminal on the 3-way gives the closed channel's shield drain its own pin | $6 |
 | 12 | Sensor cable | 2-core 22 AWG shielded, 20 m | Already on hand | — |
-| | | | **Total** | **~$29** |
+| | | | **Total** | **~$36** |
 
 Why a surface-mount door contact rather than a bare reed switch: they have a
 mounting flange, a matched magnet, and a working gap of 15-25 mm. A bare glass
@@ -35,8 +33,9 @@ same socket that already feeds the opener itself.
 ```
 
 The board's onboard LDO takes 5 V down to 3.3 V, dropping 1.7 V at roughly
-0.5 W, which it dissipates without complaint. The relay coil runs from the same
-5 V rail.
+0.5 W, which it dissipates without complaint. Nothing else draws from the 5 V
+rail any more: the relay coil was the only load on VIN, and Q1 runs off the
+opener's own pull-up. `J1` pin 15 is a no-connect.
 
 Why this rather than the opener's `+24VDC` terminals:
 
@@ -53,7 +52,7 @@ Buy a decent supply rather than the cheapest available. It is the single part
 whose failure takes the whole controller offline, and it lives in a hot garage
 for years — Mean Well or a reputable brand-name charger, not a no-name brick.
 
-Fit the 100 uF electrolytic and 10 uF ceramic at the ESP32's `3V3` pin anyway.
+Fit the 100 uF electrolytic at the ESP32's `3V3` pin anyway.
 The radio pulls 250-500 mA for a few milliseconds on every transmit, and a USB
 cable has too much inductance to supply that. Without local decoupling you get
 intermittent resets that look exactly like firmware bugs.
@@ -66,14 +65,16 @@ and UART0 (1, 3), which HomeSpan's serial CLI uses.
 
 | Function | GPIO | Direction | Configuration |
 |---|---|---|---|
-| Relay drive | 26 | Output | Drives Q1 base via 1 k; 10 k base pull-down holds it off at boot |
-| Reed: door closed | 32 | Input | `INPUT_PULLUP`, switch to GND |
-| Reed: door open | 33 | Input | `INPUT_PULLUP`, switch to GND |
+| Opener trigger | 26 | Output | Drives Q1 base via 1 k; 10 k base pull-down holds it off at boot |
+| Limit: door closed | 32 | Input | `INPUT_PULLUP`, switch to GND |
+| Limit: door open | 33 | Input | `INPUT_PULLUP`, switch to GND |
 | Status LED | 2 | Output | Onboard LED, driven by HomeSpan |
 | Control button | 23 | Input | To GND — HomeSpan pairing and factory reset |
 
-GPIO 26 was chosen for the relay specifically because it has no boot-strapping
-or JTAG function and is reliably low during reset.
+GPIO 26 was chosen for the trigger specifically because it has no
+boot-strapping or JTAG function and is reliably low during reset. The firmware
+constant is still called `PIN_RELAY`, which is now a misnomer; it is left alone
+because renaming it touches three files to change nothing.
 
 ## Wiring
 
@@ -83,18 +84,28 @@ or JTAG function and is reliably low during reset.
    DoorWorks terminal block
    (right-hand face of unit)
 
-   WALL SWITCH  o──────────── K1 relay, NO contact
-   COM          o──────────── K1 relay, COM contact
+   WALL+        o──────────── J3.1, Q1 collector
+   WALL-        o──────────── J3.2, this board's GND
+   COM          o            not connected
    +24VDC       o            not connected
 ```
 
-Triggering is a momentary closure of `WALL SWITCH` to `COM`, exactly as the
-existing Bluetooth module does today. The relay contacts are galvanically
-isolated from the coil and from everything on the ESP32 side, so no fault in
-this controller can put a voltage into the opener.
+Four terminals, not three. `WALL+` and `WALL-` are a dedicated pair carrying
+5 V open circuit — the opener's own pull-up on its low-voltage side. `COM` and
+`+24VDC` are the accessory supply and nothing from this board touches them.
 
-The relay drive circuit, the 10 k base pull-down that keeps it de-energised
-through boot, and the full netlist are in the
+Triggering is a momentary short of `WALL+` to `WALL-`, exactly as the existing
+Bluetooth module does today. That module runs on USB power with a bare
+transistor, which is what settled the question of whether isolation was needed.
+
+**There is no isolation any more, and that is a real change.** `WALL-` bonds
+the opener's low-voltage common to this board's GND. It is safe because both
+sides float — the opener's control side is isolated from mains and a USB wall
+adapter has no earth reference — and it is **not** safe from an earthed laptop.
+Bench accordingly.
+
+The drive circuit, the 10 k base pull-down that keeps Q1 off through boot, and
+the reasoning behind dropping the relay are in the
 [circuit design](circuit.md).
 
 ### Sensor side
@@ -117,11 +128,11 @@ R3 is 100 R, not 1 k. With a 1 k pull-up a 1 k series resistor would leave the
 pin at 1.65 V when the switch is closed, which is not a valid LOW. At 100 R it
 sits at 0.31 V.
 
-Each reed needs a signal and a ground, so with 2-core cable the two sensors get
-separate runs: a metre or two to the open reed on the rail, and 5-8 m down to
-the closed reed at the door. 22 AWG is far heavier than needed — the reed sits
-against a 45 k internal pull-up drawing about 73 uA, so the run's 3.5 ohm or so
-of resistance is irrelevant.
+Each switch needs a signal and a ground, so with 2-core cable the two sensors
+get separate runs: a metre or two to the open switch on the rail, and 6-7 m
+down to the closed switch at the door. 22 AWG is far heavier than needed — the
+wetting pull-up puts about 3 mA through the contacts, so the run's 3.5 ohm or
+so of resistance is irrelevant.
 
 Protect the closed-sensor run mechanically. It descends the frame to floor
 level in a garage, where cables get knocked, leaned on and reversed into. Clip
@@ -154,11 +165,16 @@ look like contact bounce; debouncing would have absorbed them, but the shield
 removes them at source. That is the sensor whose reading the whole system
 depends on.
 
-Reed contacts are normally open and close when the magnet is near, so:
+The microswitches are wired COM + NO, so the contact closes when the trolley
+reaches the limit:
 
 ```
-magnet present -> contact closed -> pin reads LOW -> door is at that position
+trolley at limit -> contact closed -> pin reads LOW -> door is at that position
 ```
+
+This is a leftover from the reed-switch design and reads the same way round,
+which is lucky rather than designed: a reed closes on magnet-present, a KW12-3
+wired COM + NO closes on lever-pressed, and both mean "at this limit".
 
 ## Replacing the breadboard
 
@@ -168,15 +184,40 @@ magnet present -> contact closed -> pin reads LOW -> door is at that position
 | **Custom PCB** | ~$5 for five plus ~$20 shipping | 1-2 weeks | Professional, terminals properly anchored. Netlist already generated and verified |
 | ESP32 screw-terminal breakout | ~$8 | Days | No main-board soldering, but nowhere tidy for the RC filters |
 
-The permanent board is small. With the relay module doing the switching, `Q1`,
-`R1`, `R2` and `D1` are not needed, so it holds two pin-socket strips for the
-ESP32, six resistors, five capacitors, a button and the terminal blocks.
+The permanent board is small: two pin-socket strips for the ESP32, six
+resistors, three capacitors, the transistor, a button and three screw
+terminals. Sixteen parts in all, which `hardware/circuit.py` is the list of.
 
-### If you use stripboard: cut the strips under the ESP32
+### The board on the shelf is not stripboard, and that changes the build
 
-Stripboard's copper strips run continuously. Seat the ESP32 across them and pin
-1 of the left header lands on the **same strip** as pin 1 of the right header,
-and so on for all 15 pairs — every opposing GPIO shorted, 3V3 shorted to GND.
+The ElectroCookie board bought for this (`B081QYPHHP`, 96.5 x 88.9 mm) is sold
+as a "Snappable Strip Board", which is marketing rather than description. Its
+field is **3-hole groups**, each group three holes joined in a short vertical
+pill, every group isolated from its neighbours. Nothing runs continuously
+except the bus rails along the top and bottom edge of each quadrant. Verified
+2026-11-08 against the manufacturer's own photographs at
+[electrocookie.net](https://electrocookie.net); their dimensioned drawing also
+shows the V-cut lines crossing at the centre, so it snaps into four
+44.45 x 48.25 mm quadrants with M2 holes at the corners and centre.
+
+**So there is nothing to cut.** Seat the dev board with its two pin rows
+running *across* the groups and every pin lands in its own isolated group,
+with two spare holes beside it for a wire or a component lead. It behaves like
+a breadboard with 3-hole groups instead of 5, which is also why the breadboard
+layout transfers across almost directly.
+
+The orientation is the thing to get right, and it is the one mistake this
+board still lets you make. Lay the dev board so its pin rows run *along* the
+groups instead and three consecutive pins of the same row share a group —
+three adjacent GPIOs shorted together, in three places per row. That is not
+fixable by cutting either; the groups are too short to cut between.
+
+### If you use genuine stripboard instead: cut the strips under the ESP32
+
+Real stripboard's copper runs the length of the board. Seat the ESP32 across
+it and pin 1 of the left header lands on the **same strip** as pin 1 of the
+right header, and so on for all 15 pairs — every opposing GPIO shorted, 3V3
+shorted to GND.
 
 **Cut every strip passing under the board, in a line down the middle between
 the two pin rows.** Fifteen cuts on the 30-pin board specified above —
@@ -191,7 +232,9 @@ fixed by cutting.
 Choosing a board:
 
 - **Size** — around 90-100 x 80 mm. The ESP32 alone is ~52 mm long, before
-  passives and terminal blocks. 50 x 80 mm will be tight
+  passives and terminal blocks. 50 x 80 mm will be tight. Note that the
+  generated PCB is 88 x 50 mm and the chosen enclosure is 83 mm wide, so the
+  two do not currently agree
 - **Power rails** — dedicated rails down the edges save sacrificing strips to
   5 V, 3V3 and GND, and the breadboard layout transfers more directly
 - **Gold-plated pads** — resist oxidation and solder more easily
@@ -202,17 +245,23 @@ desolder.
 
 ### Relay module or discrete?
 
+**Settled 2026-11-28: discrete, and with no relay at all.** The table below is
+kept because the trade was real and someone rebuilding this with a bigger box
+should see it.
+
 | | For | Against |
 |---|---|---|
-| **Keep the module** | Already bought, no relay-drive soldering | A second board to mount, and wires between the two |
-| **Go discrete** | Everything on one anchored board, fewer interconnects, nothing to work loose. What the KiCad design assumes | Means soldering the transistor, diode and two resistors |
+| **Relay module** | Galvanic isolation for ~$3, no drive soldering | A second board to mount, wires between the two, and it does not fit an HB6014 |
+| **Discrete transistor** | Everything on one anchored board, three parts, nothing to work loose | No isolation: the opener's `WALL-` bonds to this board's GND |
 
-Stripboard suits the module; a PCB suits discrete, since the point of the PCB
-is getting everything onto one board.
+What decided it was space, not elegance — the module needs an enclosure the
+project had already sized down. The isolation question came second, and was
+answered by measuring the opener: `WALL+`/`WALL-` is a floating 5 V pair, and
+a USB wall adapter is also floating, so bonding them is harmless.
 
-**Recommended order of work:** stripboard with the module, run it for a month,
-then order the PCB only if you still want it. That way the board you lay out is
-a circuit you have proven rather than one you have drawn.
+**Recommended order of work:** stripboard first, run it for a month, then
+order the PCB only if you still want it. That way the board you lay out is a
+circuit you have proven rather than one you have drawn.
 
 ### Two things either way
 

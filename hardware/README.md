@@ -85,18 +85,28 @@ design, which is exactly the volume of noise that hides the twenty-third.
 `circuit.py` derives those flags from `NETS`, so wiring a spare GPIO clears
 its flag automatically.
 
-## What the relay module changed
+## What the drive stage changed, twice
 
 The board was designed around a discrete relay drive: a 2N3904 switching a
-SANYOU SRD coil, with a base resistor, a base pull-down and a flyback diode,
-and the opener's own circuit landing on a terminal block here. On 2026-11-06 a
-bench test settled on a **CW-025 opto-isolated relay module** instead — same
-active-high guarantee, no soldering — and `circuit.py` now matches that.
+SANYOU SRD coil, with a base resistor, a base pull-down and a flyback diode.
+On 2026-11-06 a bench test settled on a **CW-025 opto-isolated relay module**
+instead — same active-high guarantee, no soldering.
+
+On **2026-11-28 the relay went away entirely.** The module does not fit an
+HB6014, and measuring the opener showed its wall-switch input is a dedicated
+`WALL+`/`WALL-` pair sitting at 5 V open circuit — a pull-up a transistor can
+simply pull down. So `Q1` and `R1` came back, `J3` became a 2-pin connector to
+that pair, and the board now touches the opener's circuit directly.
+
+**Read that last clause twice.** The isolation the relay provided is gone.
+`WALL-` bonds the opener's low-voltage common to this board's GND, which is
+safe only because both sides float — and is not safe from an earthed laptop.
 
 | Gone | Why |
 |---|---|
-| `Q1` 2N3904, `R1` base drive, `D1` flyback, `K1` relay | All on the module now |
-| `J3` as an opener terminal block | The opener cable lands on the module's own screw terminals |
+| `D1` flyback, `K1` relay | No coil to protect and no relay to protect it |
+| `+5V` net, `J1` pin 15 | The coil was the only load on VIN; Q1 runs off the opener's pull-up |
+| `C2` 10 uF | Behind two socket pins its inductance defeats it, and the dev board carries its own 100 nF — see `circuit.py` |
 | `C5` button debounce | Does nothing HomeSpan is not already doing — see below |
 
 `C5` is the one component the breadboard has and this board does not, so it is
@@ -206,16 +216,22 @@ GND on both headers, 3V3, and GPIO 23 — which had been placed at the opposite
 end of J2 from where it actually is. The GPIO numbers themselves were right, so
 the firmware needed no change.
 
-### Still unmeasured: the spacing between the two rows
+### Measured 2026-11-08: the spacing between the two rows is 1.0 in
 
-The pin *order* above is verified. The distance from `J1` to `J2` is not.
-30-pin boards exist at both 0.9 in (22.86 mm) and 1.0 in (25.4 mm) row pitch,
-and a breadboard does not tell them apart because both fit. Nothing in
-`circuit.py` depends on it, but the footprint placement does, and getting it
-wrong makes a board the module will not seat in.
+The pin *order* above was verified early. The distance from `J1` to `J2` was
+carried as an assumption for most of this project, because 30-pin boards exist
+at both 0.9 in (22.86 mm) and 1.0 in (25.4 mm) and a breadboard does not tell
+them apart — both fit.
 
-Measure before laying out. Easiest check without calipers: plug the module into
-a breadboard and count the rows between the two pin lines — 9 gaps or 10.
+It is now measured: **9 holes between the two pin lines, 11 counting the pin
+holes themselves**, so 10 gaps of 2.54 mm, so 25.4 mm. `DEVKIT_ROW_SPACING_MM`
+is correct.
+
+The method is worth keeping rather than the number. Counting holes on a 2.54 mm
+grid beats a caliper here, because a caliper reading of "about 25" cannot
+separate 25.4 from 22.86 with any confidence, while a hole count can only come
+out an integer — it either lands on the grid or it does not. Two counts taken
+different ways, inclusive and exclusive, agreeing is the whole check.
 
 ## Workflow
 
@@ -331,15 +347,18 @@ board's bottom edge rather than downwards from its label.
 two cores does nothing at all. Their labels are there for the shield drain,
 which has to land on `GND` specifically, and because nothing about a connector
 tells a reader whether it is symmetric or polarised. `J3` is genuinely
-polarised, and its three names are `DC+`, `DC-` and `IN` on the CW-025's own
-silkscreen.
+polarised: pin 1 is `WALL+`, carrying Q1's collector, and pin 2 is `WALL-`,
+which is this board's GND. Swap them and the opener's pull-up lands on our
+ground rail with Q1 across nothing.
 
-All three are mounted with pin 1 at the bottom, and `J3` is the reason. Its pin
-order is the CW-025's own flying lead and is not ours to choose — swapping the
-net assignment would make a straight-through cable put a GPIO onto the module's
-supply rail. Rotating the footprint 180° instead puts pin 1 nearest the `+5V`
-run along the bottom edge and pin 3 where `RELAY_IN` already arrives, so both
-routes go straight in with the electrical mapping untouched. `J4` and `J5` are
+Since 2026-11-28 all three are 5 mm screw terminals rather than pin headers,
+rotated so the pads run vertically and the wire entry faces the board edge.
+They no longer carry per-pin labels on every pad — an 8.9 mm block leaves no
+room east of itself, and the signal pads each have a track arriving at exactly
+the height their label wanted. Only the pads with nothing routed into them are
+named: `DRN`, `GND`, `GND`, `W-`, `W+`. That is the information that matters,
+since the drain has to land on `GND` specifically and the signal pad is then
+the other one. `J4` and `J5` are
 turned the same way so that the rule is one rule rather than two, which also
 puts their GND pin above their signal pin.
 
@@ -516,11 +535,15 @@ gives a 3D view of both sides worth a look before you spend money.
 
 One thing still blocks an order:
 
-- **Row spacing** between `J1` and `J2`, measured off the actual module.
-  `DEVKIT_ROW_SPACING_MM` is set to 25.4 mm on the strength of it being the
-  common figure for a 30-pin DOIT V1, and 0.9 in boards exist. A breadboard
-  cannot tell them apart because both fit. Get a caliper on it: wrong by
-  2.5 mm and five boards arrive that the module will not seat in.
+- **How far the module's PCB extends past pin 15**, which decides whether the
+  USB-C socket really clears the board edge. Pin 15 sits 4.44 mm above the
+  bottom edge, so the module has to reach more than 4.44 mm beyond it. From a
+  photograph it looks like roughly 7 mm, leaving about 2.5 mm of margin — but
+  that was read off a picture, which is exactly the standard this project
+  refuses elsewhere. Measure pin 15 centre to the face of the USB-C shell.
+
+  Row spacing used to be the other blocker. It was measured on 2026-11-08 and
+  is confirmed at 25.4 mm — see the pinout section above.
 
 And one thing no tool will catch:
 
@@ -536,14 +559,16 @@ changes.
 ## Power
 
 **Everything is powered through the dev board's own USB-C connector.** There is
-no 5 V inlet on this board. `+5V` originates at `J1` pin 15, so the PCB takes
-5 V back off the header and passes it to the relay module at `J3` pin 1. That
-is the whole net: two nodes.
+no 5 V inlet on this board, and since 2026-11-28 there is no 5 V net either:
+the relay coil was the only thing that wanted `VIN`, and Q1 runs off the
+opener's own 5 V pull-up. `J1` pin 15 is now a no-connect and the board draws
+nothing but 3V3.
 
-This works because `VIN` is fed from USB through a diode on the dev board, and
-it was demonstrated rather than assumed — the relay bench test of 2026-11-06
-ran with the module powered from `VIN` on a USB-powered board, and the contacts
-closed on command. `VIN` sits near 4.7 V rather than 5 V because of that diode,
+The paragraphs below are kept because they are the measured record of how the
+dev board's `VIN` behaves, and a future revision that puts a 5 V load back on
+this board will want them. The relay bench test of 2026-11-06 ran with the
+module powered from `VIN` on a USB-powered board and the contacts closed on
+command. `VIN` sits near 4.7 V rather than 5 V because of that diode,
 which a 5 V relay pulls in on comfortably.
 
 `J6`, a 2-pin screw terminal for hardwiring 5 V, was on this board and has been
