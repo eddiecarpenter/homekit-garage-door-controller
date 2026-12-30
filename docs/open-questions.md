@@ -18,14 +18,14 @@
 
 ## Deferred
 
-**Set a real HomeKit pairing code before `J3` is wired.** Bench testing runs on
-HomeSpan's published default, `46637726` — acceptable only while the opener is
-disconnected and the device can drive nothing. Run `S` at the serial console
-with eight digits of your own before `WALL+` and `WALL-` are connected, and
-store them in a password manager:
-HomeSpan keeps only the SRP verifier, so the device cannot tell you the code
-afterwards. Changing the code does not break an existing pairing — the
-controller list is separate, and is only cleared by `U` or a factory reset.
+Nothing. The HomeKit pairing code was set to a private eight-digit value on
+2026-12-30.
+
+Worth keeping for whoever changes it next: HomeSpan stores only the SRP
+verifier, so the device cannot tell you the code afterwards — write it into a
+password manager at the moment you set it. Changing the code does not break an
+existing pairing, because the controller list is separate and is cleared only
+by `U` or a factory reset.
 
 ## Needs a decision
 
