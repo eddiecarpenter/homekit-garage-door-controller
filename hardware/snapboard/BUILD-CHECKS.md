@@ -133,8 +133,8 @@ continuity test above, and senses the door wrongly.
 - [ ] `+3V3` to `SENSE_CLOSED` reads **1k** (R5 — Closed switch wetting pull-up)
 - [ ] `+3V3` to `SENSE_OPEN` reads **1k** (R6 — Open switch wetting pull-up)
 - [ ] `+3V3` to `GND` reads **100uF** (C1 — 3V3 bulk - CHECK POLARITY IN LAYOUT)
-- [ ] `SENSE_CLOSED` to `GND` reads **100nF** (C3 — Closed switch filter)
-- [ ] `SENSE_OPEN` to `GND` reads **100nF** (C4 — Open switch filter)
+- [ ] `SENSE_CLOSED` to `GND` reads **100nF** (C3 — Closed sense transient clamp)
+- [ ] `SENSE_OPEN` to `GND` reads **100nF** (C4 — Open sense transient clamp)
 
 ## 4. Before J3 goes near the opener
 

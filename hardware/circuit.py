@@ -116,8 +116,8 @@ COMPONENTS = {
     "R5":  ("Device:R", "1k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", "Closed switch wetting pull-up"),
     "R6":  ("Device:R", "1k", "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal", "Open switch wetting pull-up"),
     "C1":  ("Device:C_Polarized", "100uF", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm", "3V3 bulk - CHECK POLARITY IN LAYOUT"),
-    "C3":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Closed switch filter"),
-    "C4":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Open switch filter"),
+    "C3":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Closed sense transient clamp"),
+    "C4":  ("Device:C", "100nF", "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm", "Open sense transient clamp"),
 }
 
 # The sensor cable is 2-core shielded. J4 is a 3-way block and J5 a 2-way,

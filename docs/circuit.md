@@ -216,9 +216,13 @@ were read, it does no harm there, and the bench test of 2026-11-05 ran with it
 fitted. The PCB leaves it off. If you are comparing the two and wondering what
 happened to it, this is the whole answer.
 
-C3 and C4 stay on both, and that is not an inconsistency: they sit on wires
-running the length of the garage to switches on the rail, so they filter
-picked-up noise rather than contact bounce.
+C3 and C4 stay on both, and the contrast with C5 is exactly the point. C5's
+job was debounce, which HomeSpan already does in software. C3 and C4 do what
+firmware cannot: they shunt transients at the pin, on a pair that runs the
+length of the garage beside an inductive motor with only 100 R of series
+protection. The noise-immunity argument for them is void for the same reason
+it was void for C5 — see the limit-switch section above — and it is not why
+they are fitted.
 
 ## Status LED
 

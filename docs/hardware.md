@@ -121,8 +121,9 @@ the reasoning behind dropping the relay are in the
 Same for GPIO 33 with R6/R4/C4. R5 is a **contact-wetting pull-up** in parallel
 with the ESP32's internal one — see
 [Dry-circuit reliability](#dry-circuit-reliability--why-microswitches-need-help).
-R3 limits current into the GPIO's protection diodes, and C3 gives an RC filter.
-Software debouncing handles the rest.
+R3 limits current into the GPIO's protection diodes, and C3 shunts transients
+at the pin. Neither is debounce — the R3/C3 time constant is 10 us against a
+50 ms `DEBOUNCE_MS`, so software handles bounce entirely.
 
 R3 is 100 R, not 1 k. With a 1 k pull-up a 1 k series resistor would leave the
 pin at 1.65 V when the switch is closed, which is not a valid LOW. At 100 R it
