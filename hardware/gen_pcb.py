@@ -47,7 +47,9 @@ Two things are load-bearing and easy to get wrong, so both are checked:
 """
 
 import json
+import collections
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -494,7 +496,142 @@ def build():
 
     out = HERE / f"{PROJECT}.kicad_pcb"
     pcbnew.SaveBoard(str(out), board)
+    canonicalise(out)
     return out, want, segments
+
+
+UUID_RE = re.compile(r'\(uuid "([0-9a-fA-F-]{36})"\)')
+
+
+def canonicalise(path):
+    """Make the saved board byte-reproducible.
+
+    pcbnew gives every item it creates a random KIID and writes items sorted
+    by it, so two runs of this script produced the same board with ~2900 lines
+    of diff: identical content, shuffled order, fresh uuids. The board is
+    generated, so that churn buries every real change in the history.
+
+    m_Uuid is read-only from Python in KiCad 10, so the fix is applied to the
+    saved text rather than to the board: give every uuid a value derived from
+    the item that carries it, then put the items in a fixed order. pcbnew
+    writes footprints sorted by uuid but tracks in container order, so
+    deterministic uuids alone are not enough - the sort has to be ours.
+
+    The file format is declarative, so item order carries no meaning. Only
+    the item blocks are sorted; the preamble keeps its order.
+    """
+    text = path.read_text()
+    text = stable_uuids(text)
+    text = sort_items(text)
+    path.write_text(text)
+
+
+ITEM_TAGS = ("footprint", "segment", "via", "arc", "zone",
+             "gr_line", "gr_rect", "gr_circle", "gr_arc", "gr_poly",
+             "gr_text", "gr_curve")
+
+
+def sort_items(text):
+    """Sort each kind of top-level item by its text, in place.
+
+    Sorting within a tag rather than across all of them keeps footprints
+    where footprints were, so the file still reads the way KiCad wrote it.
+    """
+    parent, span, _ = _blocks(text)
+    root = 0
+    slots = collections.defaultdict(list)
+    for idx, par in parent.items():
+        if par != root:
+            continue
+        start, end = span[idx]
+        tag = text[start + 1:].split(None, 1)[0].rstrip(")")
+        if tag in ITEM_TAGS:
+            slots[tag].append((start, end))
+
+    moves = {}
+    for tag, spans in slots.items():
+        spans.sort()
+        bodies = sorted(text[a:b] for a, b in spans)
+        for (a, b), body in zip(spans, bodies):
+            moves[a] = (b, body)
+
+    pieces, pos = [], 0
+    for a in sorted(moves):
+        b, body = moves[a]
+        pieces.append(text[pos:a])
+        pieces.append(body)
+        pos = b
+    pieces.append(text[pos:])
+    return "".join(pieces)
+
+
+def stable_uuids(text):
+    """Replace every uuid with one derived from the block that carries it.
+
+    The key is the whole top-level item - footprint, track, zone - with its
+    uuids blanked, plus the offset of this uuid inside it. Keying off the
+    parent block alone is not enough: H2 and H3 are the same mounting-hole
+    footprint, so their inner blocks are byte-identical and collide. A
+    top-level item is unique by its reference or its coordinates, and the
+    layout within one is stable, so the pair is stable too.
+
+    Two top-level items that are still identical after blanking are
+    interchangeable by definition, so the counter that separates them can
+    assign either way without changing the bytes that come out.
+    """
+    parent, span, by_start = _blocks(text)
+    seen = collections.Counter()
+    pieces, pos = [], 0
+    for m in UUID_RE.finditer(text):
+        top = _top_level(parent, by_start[m.start()])
+        if top is None:                         # a uuid on the board itself
+            key = "root"
+        else:
+            start, end = span[top]
+            blanked = UUID_RE.sub('(uuid "")', text[start:end])
+            key = f"{blanked}@{m.start() - start}"
+        seen[key] += 1
+        pieces.append(text[pos:m.start(1)])
+        pieces.append(str(uuid.uuid5(NS, f"{key}#{seen[key]}")))
+        pos = m.end(1)
+    pieces.append(text[pos:])
+    return "".join(pieces)
+
+
+def _top_level(parent, idx):
+    """The ancestor of idx that sits directly inside the root block."""
+    while parent[idx] is not None and parent[parent[idx]] is not None:
+        idx = parent[idx]
+    return idx if parent[idx] is not None else None
+
+
+def _blocks(text):
+    """One pass over the text: every block's parent, extent and start offset.
+
+    Brackets inside quoted strings are not structure - footprint descriptions
+    contain them - so the scanner tracks string state.
+    """
+    parent, span, by_start, opens, n = {}, {}, {}, [], 0
+    in_str = esc = False
+    for i, ch in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch == "(":
+            parent[n] = opens[-1] if opens else None
+            span[n] = [i, None]
+            by_start[i] = n
+            opens.append(n)
+            n += 1
+        elif ch == ")" and opens:
+            span[opens.pop()][1] = i + 1
+    return parent, span, by_start
 
 
 def _seg_rect_gap(p, q, rect):
