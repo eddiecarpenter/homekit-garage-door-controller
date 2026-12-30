@@ -53,7 +53,7 @@ its pads to a layout that is 5 mm too wide for its enclosure.
 
 C5, the button debounce capacitor, is gone, and this is the one difference
 between this board and the breadboard that was bench-tested on 2026-11-05. The
-breadboard has it; docs/wiring-diagram.html draws the breadboard, not this
+breadboard has it; docs/breadboard.md records the breadboard, not this
 board, so the two legitimately differ there.
 
 It is gone because it does nothing. HomeSpan's control button is polled as
